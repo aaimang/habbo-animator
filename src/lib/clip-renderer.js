@@ -29,7 +29,7 @@ const TILE_STEP = {
  * @property {number} body Body direction (0-7).
  * @property {number} head Head direction (0-7).
  * @property {"stand"|"walk"|"sit"|"lay"} pose Base pose. Walk, sit and lay cannot mix.
- * @property {boolean} move Move the avatar across the stage while it walks.
+ * @property {boolean} move Move the avatar across the stage while it walks (or rolls in the Lay pose).
  * @property {number} tileFrames Frames to cross one tile when move is on.
  * @property {boolean} wave Wave one hand.
  * @property {"none"|"carry"|"drink"} hand What the hand does with the hand item.
@@ -127,7 +127,9 @@ function planFrames(src, clips) {
 	let x = 0, y = 0;
 	clips.forEach((clip, clipIndex) => {
 		const [sx, sy] = TILE_STEP[clip.body] ?? [0, 0];
-		const moving = clip.pose === "walk" && clip.move;
+		// Walk moves the avatar. Lay can move too: the imager draws a lying
+		// avatar the same in every direction, so a moving Lay reads as a roll.
+		const moving = (clip.pose === "walk" || clip.pose === "lay") && clip.move;
 		const per = Math.max(1, clip.tileFrames | 0);
 		for (let t = 0; t < Math.max(1, clip.frames | 0); t++) {
 			frames.push({ url: imagerUrl(src, clip, t), x, y, clipIndex });
@@ -235,6 +237,18 @@ async function loadFrames(frames, onProgress) {
 }
 
 /**
+ * Offset that puts an image's bottom centre where a standing avatar's
+ * bottom centre is. A standing image is 64 x 110 (offset 0). The Lay image
+ * is turned on its side (110 x 64), so without this offset it floats.
+ * @param {HTMLImageElement} img
+ * @returns {[number, number]} [dx, dy] in image pixels.
+ */
+function imageOffset(img) {
+	const s = Math.max(1, Math.round(Math.max(img.width, img.height) / 110));
+	return [Math.round((64 * s - img.width) / 2), 110 * s - img.height];
+}
+
+/**
  * Compute the stage box that holds the avatar in every frame.
  * @param {PlannedFrame[]} frames
  * @param {HTMLImageElement[]} imgs
@@ -244,10 +258,11 @@ async function loadFrames(frames, onProgress) {
 function stageBox(frames, imgs, pad = 8) {
 	let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
 	frames.forEach((f, i) => {
-		minX = Math.min(minX, f.x);
-		minY = Math.min(minY, f.y);
-		maxX = Math.max(maxX, f.x + imgs[i].width);
-		maxY = Math.max(maxY, f.y + imgs[i].height);
+		const [dx, dy] = imageOffset(imgs[i]);
+		minX = Math.min(minX, f.x + dx);
+		minY = Math.min(minY, f.y + dy);
+		maxX = Math.max(maxX, f.x + dx + imgs[i].width);
+		maxY = Math.max(maxY, f.y + dy + imgs[i].height);
 	});
 	return {
 		width: Math.ceil(maxX - minX + pad * 2),
@@ -276,8 +291,8 @@ function drawFrame(ctx, frame, img, box, background, zoom = 1) {
 	}
 	ctx.drawImage(
 		img,
-		Math.round(frame.x + box.ox) * zoom,
-		Math.round(frame.y + box.oy) * zoom,
+		Math.round(frame.x + imageOffset(img)[0] + box.ox) * zoom,
+		Math.round(frame.y + imageOffset(img)[1] + box.oy) * zoom,
 		img.width * zoom,
 		img.height * zoom
 	);

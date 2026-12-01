@@ -304,9 +304,10 @@ function writeForm() {
 	document.querySelector(`input[name=pose][value=${c.pose}]`).checked = true;
 	el.move.checked = c.move;
 	el.tileFrames.value = String(c.tileFrames);
-	const walking = c.pose === "walk";
-	el.move.disabled = el.tileFrames.disabled = !walking;
-	el.moveRow.setAttribute("aria-disabled", String(!walking));
+	// Walk and Lay can move. A moving Lay is a roll on the floor.
+	const canMove = c.pose === "walk" || c.pose === "lay";
+	el.move.disabled = el.tileFrames.disabled = !canMove;
+	el.moveRow.setAttribute("aria-disabled", String(!canMove));
 
 	const lay = c.pose === "lay";
 	el.layNote.hidden = !lay;
@@ -359,6 +360,7 @@ function clipSummary(c) {
 		if (c.sign >= 0) parts.push(`sign ${SIGNS[c.sign] ?? c.sign}`);
 	}
 	if (GESTURE_NAMES[c.gesture]) parts.push(GESTURE_NAMES[c.gesture]);
+	if (c.pose === "lay" && c.move) parts[0] = "Roll";
 	return parts.join(" + ");
 }
 

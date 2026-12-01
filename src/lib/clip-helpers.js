@@ -25,6 +25,20 @@ const walk = (body, frames, o = {}) => newClip({ pose: "walk", move: true, body,
 const stand = (body, frames, o = {}) => newClip({ pose: "stand", move: false, body, frames, ...o });
 /** Sit on the floor. */
 const sit = (body, frames, o = {}) => newClip({ pose: "sit", move: false, body, frames, ...o });
+/** Run: walk at 2 frames per tile. */
+const run = (body, frames, o = {}) => walk(body, frames, { tileFrames: 2, ...o });
+/** Lie still on the floor. */
+const lie = (body, frames, o = {}) => newClip({ pose: "lay", move: false, body, frames, ...o });
+/**
+ * Roll on the floor: 1-frame Lay clips that move, with the face changing
+ * each frame so the roll looks alive.
+ * @param {number} body Direction to roll in.
+ * @param {number} frames Length. 4 frames = 1 tile.
+ * @param {string[]} faces Faces to cycle through.
+ */
+const roll = (body, frames, faces = ["eyb", "sad", "agr", "srp"]) =>
+	Array.from({ length: frames }, (_, i) =>
+		newClip({ pose: "lay", move: true, body, frames: 1, tileFrames: 4, gesture: faces[i % faces.length] }));
 /** One frame with closed eyes. A blink makes a still pose look alive. */
 const blink = (pose, body, o = {}) => newClip({ pose, move: false, body, frames: 1, ...o, gesture: "eyb" });
 
