@@ -1,0 +1,15 @@
+# Habbo Animator
+
+> A browser tool that makes animated GIFs of a Habbo avatar. The avatar can walk while it waves, carries or drinks a hand item, holds a sign and shows a face gesture. Clips join on a timeline. Images come from the public Habbo imager (habbo-imaging/avatarimage). The GIF is made in the browser. No account and no server are necessary.
+
+## Pages
+
+- [One avatar](https://aaimang.github.io/habbo-animator/): pick an avatar, set clips, preview and download the GIF.
+- [Group scene](https://aaimang.github.io/habbo-animator/scene.html): put many avatars on one isometric floor and save one GIF. Five example scenes.
+- [Guide](https://aaimang.github.io/habbo-animator/guide.html): step-by-step help for new users, with examples that open in one click.
+- [Disclaimer](https://aaimang.github.io/habbo-animator/disclaimer.html): draft disclaimer and notes about Habbo images.
+
+## Source
+
+- [GitHub repository](https://github.com/aaimang/habbo-animator)
+- [Original project](https://github.com/Habbianos/animator) by Habbianos, which this site is based on
