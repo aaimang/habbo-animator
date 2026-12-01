@@ -33,7 +33,7 @@ const SIGNS = {
 	0: "0", 1: "1", 2: "2", 3: "3", 4: "4", 5: "5", 6: "6", 7: "7", 8: "8", 9: "9", 10: "10",
 	11: "Heart", 12: "Skull", 13: "Exclamation mark", 14: "Football", 15: "Smiley", 16: "Red card", 17: "Yellow card",
 };
-/** Hand items used by the examples. Names say what the imager draws, not the official names. */
-const CUP = 6;
-const PINK_DRINK = 9;
+/** Habbo hand item IDs used by the examples (names from lib/hand-items.js). */
+const CUP = 8; // Regular coffee
+const PINK_DRINK = 25; // Love potion
 

@@ -33,7 +33,7 @@ const TILE_STEP = {
  * @property {number} tileFrames Frames to cross one tile when move is on.
  * @property {boolean} wave Wave one hand.
  * @property {"none"|"carry"|"drink"} hand What the hand does with the hand item.
- * @property {number} handItem Hand item id for carry or drink.
+ * @property {number} handItem Habbo hand item ID for carry or drink (see lib/hand-items.js).
  * @property {number} sign Sign id. -1 means no sign.
  * @property {string} gesture Face gesture: none, sml, sad, agr, srp, spk (talk), eyb (eyes closed).
  */
@@ -87,8 +87,10 @@ function imagerUrl(src, clip, tick) {
 	// Lay hides the arms, so the imager ignores wave, items and signs.
 	if (clip.pose !== "lay") {
 		if (clip.wave) { actions.push("wav"); cycle = Math.max(cycle, 2); }
-		if (clip.hand === "carry") actions.push(`crr=${clip.handItem}`);
-		else if (clip.hand === "drink") actions.push(`drk=${clip.handItem}`);
+		// The imager takes art numbers. lib/hand-items.js maps item IDs to art.
+		const art = (mode) => (typeof handItemArt === "function" ? handItemArt(clip.handItem, mode) : clip.handItem);
+		if (clip.hand === "carry") actions.push(`crr=${art("carry")}`);
+		else if (clip.hand === "drink") actions.push(`drk=${art("drink")}`);
 		if (clip.sign >= 0) actions.push(`sig=${clip.sign}`);
 	}
 	if (actions.length) p.set("action", actions.join(","));
