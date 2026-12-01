@@ -181,7 +181,7 @@ a.brand { min-height: var(--tap); }
 	padding: var(--space-5) var(--space-4);
 	max-width: 1280px;
 	margin: 0 auto;
-	grid-template-areas: "stage" "time" "side";
+	grid-template-areas: "title" "stage" "time" "side";
 }
 .side { grid-area: side; }
 .stage-panel { grid-area: stage; }
@@ -189,12 +189,12 @@ a.brand { min-height: var(--tap); }
 @media (min-width: 900px) {
 	.layout {
 		grid-template-columns: 340px minmax(0, 1fr);
-		grid-template-areas: "side stage" "side time";
+		grid-template-areas: "title title" "side stage" "side time";
 		align-items: start;
 		padding: var(--space-6) var(--space-5);
 		gap: var(--space-6) var(--space-5);
 	}
-	.side { grid-row: 1 / span 2; }
+	.side { grid-row: 2 / span 2; }
 }
 
 .panel {
@@ -673,3 +673,7 @@ legend { padding: 0; margin-bottom: var(--space-2); }
 	font-weight: 600;
 }
 .doc ul { margin: 0; padding-left: var(--space-5); display: flex; flex-direction: column; gap: var(--space-1); }
+
+/* Intro under the top bar on the One avatar page: the page h1 and one line of text. */
+.page-intro { grid-area: title; display: flex; flex-direction: column; gap: var(--space-2); }
+.page-intro p { margin: 0; max-width: 70ch; }
