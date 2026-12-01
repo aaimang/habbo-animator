@@ -677,3 +677,64 @@ legend { padding: 0; margin-bottom: var(--space-2); }
 /* Intro under the top bar on the One avatar page: the page h1 and one line of text. */
 .page-intro { grid-area: title; display: flex; flex-direction: column; gap: var(--space-2); }
 .page-intro p { margin: 0; max-width: 70ch; }
+
+/* Clip cards: a select button plus a drag grip in the top right corner. */
+.clip-item { flex: 0 0 168px; position: relative; display: flex; scroll-snap-align: start; }
+.clip-item .clip-card { flex: 1 1 auto; width: 100%; padding-right: 44px; }
+.clip-grip {
+	position: absolute; top: 2px; right: 2px;
+	width: var(--tap); height: var(--tap);
+	display: grid; place-items: center;
+	color: var(--c-ink);
+	cursor: grab;
+	touch-action: none; /* a drag on the grip moves the clip, not the timeline */
+	border-radius: var(--radius-sm);
+}
+.clip-grip .icon { fill: currentColor; stroke: none; }
+.clip-grip:hover { background: var(--c-cream); }
+.timeline.is-dragging { scroll-snap-type: none; cursor: grabbing; }
+.timeline.is-dragging .clip-grip { cursor: grabbing; }
+.clip-item.dragging { z-index: 5; opacity: 0.9; }
+.clip-item.dragging .clip-card { box-shadow: var(--shadow); background: var(--c-cream); }
+.clip-item.drop-before::before, .clip-item.drop-after::after {
+	content: "";
+	position: absolute; top: 0; bottom: 0;
+	width: 4px;
+	background: var(--c-red);
+	border-radius: 2px;
+}
+.clip-item.drop-before::before { left: -9px; }
+.clip-item.drop-after::after { right: -9px; }
+
+/* Hand item search box (combobox). */
+#hand-item-field { grid-column: 1 / -1; }
+.combo { position: relative; }
+.combo-list {
+	position: absolute; left: 0; right: 0; top: calc(100% + 4px);
+	z-index: 20;
+	margin: 0; padding: var(--space-1);
+	list-style: none;
+	max-height: 264px; overflow-y: auto;
+	background: var(--c-white);
+	border: var(--border);
+	border-radius: var(--radius-sm);
+	box-shadow: var(--shadow);
+}
+.combo-list[hidden] { display: none; }
+.combo-list [role="option"] {
+	min-height: var(--tap);
+	display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
+	padding: 0 var(--space-2);
+	border-radius: 6px;
+	cursor: pointer;
+}
+.combo-list [role="option"]:hover { background: var(--c-cream); }
+.combo-list [aria-selected="true"] { background: var(--c-navy); color: var(--c-white); }
+.combo-meta { font-size: var(--text-sm); opacity: 0.8; white-space: nowrap; }
+.combo-empty { padding: var(--space-2); font-size: var(--text-sm); }
+
+/* Scene avatar cards: number, editable name, remove button. */
+.actor-num { font-weight: 900; min-width: 1.5em; }
+.actor-name-field { flex: 1; }
+.actor-name-field input { font-weight: 800; }
+.actor-card .actor-meta { margin: 0; }

@@ -144,8 +144,11 @@
 
 			<div class="field-row">
 				<div class="field" id="hand-item-field">
-					<label for="hand-item">Hand item</label>
-					<select id="hand-item"></select>
+					<label for="hand-item">Hand item <span class="hint">(type a name or #ID)</span></label>
+					<div class="combo">
+						<input id="hand-item" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="hand-list" autocomplete="off" spellcheck="false" placeholder="for example: coffee, rose, #1000">
+						<ul id="hand-list" class="combo-list" role="listbox" aria-label="Hand items" hidden></ul>
+					</div>
 				</div>
 				<div class="field" id="sign-field">
 					<label for="sign">Sign</label>
