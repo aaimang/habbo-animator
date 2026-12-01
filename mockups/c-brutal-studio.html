@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup C: Neo-brutalist Studio</title>
+<style>
+/* Palette: coolors "Vibrant Nature" DA2C38 226F54 87C38F F4F0BB 43291F */
+:root{--red:#DA2C38;--green:#226F54;--mint:#87C38F;--cream:#F4F0BB;--ink:#43291F;
+--b:3px solid var(--ink);--sh:6px 6px 0 var(--ink);--sh-s:3px 3px 0 var(--ink);
+--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;
+--t-sm:.875rem;--t-md:1rem;--t-lg:1.375rem;--t-xl:2rem}
+*{box-sizing:border-box}
+body{margin:0;font:500 16px/1.5 "Arial Black","Helvetica Neue",Arial,sans-serif;background:var(--cream);color:var(--ink);
+background-image:radial-gradient(var(--ink) 1px,transparent 1px);background-size:22px 22px}
+body,input,select,button{font-family:"Helvetica Neue",Arial,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);padding:var(--s3) var(--s4);background:var(--mint);border-bottom:var(--b)}
+h1{margin:0;font-size:var(--t-lg);font-weight:900;text-transform:uppercase;letter-spacing:-.02em}
+h1 span{background:var(--ink);color:var(--cream);padding:0 var(--s2);margin-left:var(--s1)}
+.btn{min-height:44px;padding:0 var(--s4);border:var(--b);background:#fff;color:var(--ink);font-weight:800;font-size:var(--t-md);box-shadow:var(--sh-s);display:inline-flex;align-items:center;gap:var(--s2);cursor:pointer;text-transform:uppercase}
+.btn:active{transform:translate(3px,3px);box-shadow:none}
+.btn.primary{background:var(--red);color:#fff;box-shadow:var(--sh);font-size:1.0625rem}
+svg.i{width:20px;height:20px;fill:currentColor}
+main{display:grid;gap:var(--s5);padding:var(--s5) var(--s4)}
+main>*{min-width:0}
+@media(max-width:420px){.btn.primary .long{display:none}h1{font-size:1.125rem}}
+.card{background:#fff;border:var(--b);box-shadow:var(--sh);padding:var(--s4)}
+.card h2{margin:0 0 var(--s3);font-size:var(--t-md);font-weight:900;text-transform:uppercase;display:inline-block;background:var(--cream);border:var(--b);padding:var(--s1) var(--s2);transform:rotate(-1.5deg)}
+label{display:block;font-size:var(--t-sm);font-weight:800;text-transform:uppercase;margin:var(--s3) 0 var(--s1)}
+input,select{width:100%;min-height:44px;border:var(--b);padding:0 var(--s3);font:inherit;font-size:var(--t-md);background:#fff;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.chip{min-height:44px;padding:0 var(--s3);border:var(--b);background:#fff;font-weight:800;display:inline-flex;align-items:center;gap:var(--s2);box-shadow:var(--sh-s)}
+.chip.on{background:var(--green);color:#fff}
+.stage{border:var(--b);height:300px;display:grid;place-items:center;image-rendering:pixelated;
+background:repeating-conic-gradient(var(--cream) 0 25%,#fff 0 50%) 0 0/20px 20px}
+.stage img{width:128px}
+.meta{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3)}
+.tag{border:var(--b);background:var(--mint);padding:var(--s1) var(--s2);font-weight:800;font-size:var(--t-sm)}
+.timeline{display:flex;gap:var(--s3);overflow-x:auto;padding:var(--s1) var(--s2) var(--s3) var(--s1)}
+.clip{flex:0 0 150px;border:var(--b);background:#fff;padding:var(--s2) var(--s3);box-shadow:var(--sh-s);font-size:var(--t-sm)}
+.clip b{display:block;font-size:var(--t-md);text-transform:uppercase}
+.clip.on{background:var(--cream);box-shadow:var(--sh)}
+@media(min-width:900px){main{grid-template-columns:340px 1fr;grid-template-areas:"side stage" "side time";align-items:start}
+.side{grid-area:side;grid-row:1/span 2}.st{grid-area:stage}.tl{grid-area:time}.stage{height:400px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Habbo<span>Animator</span></h1>
+  <button class="btn primary"><svg class="i" viewBox="0 0 24 24"><path d="M10 3h4v9h4l-6 7-6-7h4zM4 20h16v2H4z"/></svg><span class="long">Download&nbsp;</span>GIF</button>
+</header>
+<main>
+  <section class="card side">
+    <h2>Avatar</h2>
+    <label>Hotel</label><select><option>habbo.com</option></select>
+    <label>Habbo name</label><input value="alynva">
+    <h2 style="margin-top:var(--s5)">Clip 1</h2>
+    <label>Pose</label>
+    <div class="chips">
+      <span class="chip"><svg class="i" viewBox="0 0 24 24"><rect x="10" y="2" width="4" height="4"/><rect x="9" y="7" width="6" height="8"/><rect x="9" y="15" width="2" height="7"/><rect x="13" y="15" width="2" height="7"/></svg>Stand</span>
+      <span class="chip on"><svg class="i" viewBox="0 0 24 24"><rect x="11" y="2" width="4" height="4"/><rect x="10" y="7" width="5" height="7"/><path d="M10 14h3l-3 8H7zM13 14h2l3 7h-3z"/></svg>Walk</span>
+      <span class="chip"><svg class="i" viewBox="0 0 24 24"><rect x="7" y="2" width="4" height="4"/><rect x="6" y="7" width="5" height="7"/><rect x="6" y="13" width="10" height="3"/><rect x="13" y="16" width="3" height="6"/></svg>Sit</span>
+    </div>
+    <label>Actions</label>
+    <div class="chips">
+      <span class="chip on"><svg class="i" viewBox="0 0 24 24"><path d="M7 4h2v8h1V2h2v10h1V3h2v9h1V6h2v10a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z"/></svg>Wave</span>
+      <span class="chip"><svg class="i" viewBox="0 0 24 24"><path d="M6 6h12l-2 16H8zM9 2h6v3H9z"/></svg>Carry</span>
+      <span class="chip on"><svg class="i" viewBox="0 0 24 24"><path d="M4 2h16v11h-7v9h-2v-9H4z"/></svg>Sign</span>
+    </div>
+    <label>Sign</label><select><option>Heart</option></select>
+  </section>
+  <section class="card st">
+    <h2>Preview</h2>
+    <div class="stage"><img alt="avatar walks with a heart sign" src="https://www.habbo.com/habbo-imaging/avatarimage?figure=hr-893-61.hd-180-1.ch-215-96.lg-280-93.sh-290-101&direction=2&head_direction=2&action=wlk,sig=11&gesture=sml&frame=1"></div>
+    <div class="meta"><span class="tag">35 frames</span><span class="tag">4.4 s</span><span class="tag">352 × 348 px</span>
+      <button class="btn"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h4v18H6zM14 3h4v18h-4z"/></svg>Pause</button></div>
+  </section>
+  <section class="card tl">
+    <h2>Timeline</h2>
+    <div class="timeline">
+      <div class="clip on"><b>Clip 1</b>Walk + sign Heart<br>12 frames</div>
+      <div class="clip"><b>Clip 2</b>Stand + sign Heart<br>6 frames</div>
+      <div class="clip"><b>Clip 3</b>Blink<br>1 frame</div>
+      <div class="clip"><b>Clip 4</b>Walk back<br>12 frames</div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

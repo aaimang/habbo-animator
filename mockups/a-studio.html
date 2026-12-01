@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup A: Studio</title>
+<style>
+/* Palette: coolors "Black & Gold Elegance" 000000 14213D FCA311 E5E5E5 FFFFFF */
+:root{--ink:#000;--navy:#14213D;--gold:#FCA311;--grey:#E5E5E5;--white:#fff;
+--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;
+--t-sm:.875rem;--t-md:1rem;--t-lg:1.25rem;--t-xl:1.75rem;--r:10px}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--grey);color:var(--ink)}
+header{background:var(--navy);color:var(--white);padding:var(--s3) var(--s4);display:flex;align-items:center;gap:var(--s3)}
+header h1{font-size:var(--t-lg);margin:0;flex:1}
+.btn{min-height:44px;padding:0 var(--s4);border-radius:var(--r);border:2px solid var(--navy);background:var(--white);font:inherit;font-weight:600;display:inline-flex;align-items:center;gap:var(--s2);cursor:pointer}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:var(--ink);font-size:var(--t-md)}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+main{display:grid;gap:var(--s4);padding:var(--s4)}
+.panel{background:var(--white);border-radius:var(--r);padding:var(--s4)}
+.panel h2{font-size:var(--t-md);margin:0 0 var(--s3)}
+.stage{background:repeating-conic-gradient(#f2f2f2 0 25%,#fff 0 50%) 0 0/16px 16px;border-radius:var(--r);height:300px;display:grid;place-items:center;image-rendering:pixelated}
+.stage img{width:128px}
+.bar{display:flex;gap:var(--s2);align-items:center;margin-top:var(--s3);flex-wrap:wrap}
+label{display:block;font-size:var(--t-sm);font-weight:600;margin:var(--s3) 0 var(--s1)}
+input,select{width:100%;min-height:44px;border:2px solid var(--grey);border-radius:var(--r);padding:0 var(--s3);font:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.chip{min-height:44px;padding:0 var(--s3);border-radius:999px;border:2px solid var(--navy);background:var(--white);display:inline-flex;align-items:center;gap:var(--s2);font:inherit}
+.chip[aria-pressed=true]{background:var(--navy);color:var(--white)}
+.timeline{display:flex;gap:var(--s2);overflow-x:auto;padding-bottom:var(--s2)}
+.clip{flex:0 0 140px;border:2px solid var(--grey);border-radius:var(--r);padding:var(--s2);font-size:var(--t-sm)}
+.clip.on{border-color:var(--gold)}
+.clip b{display:block}
+@media (min-width:900px){main{grid-template-columns:320px 1fr;grid-template-areas:"side stage" "side time"}
+.side{grid-area:side}.st{grid-area:stage}.tl{grid-area:time}.stage{height:420px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Habbo Animator</h1>
+  <button class="btn primary"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/></svg>Download GIF</button>
+</header>
+<main>
+  <section class="panel side">
+    <h2>Avatar</h2>
+    <label>Hotel</label><select><option>habbo.com</option></select>
+    <label>Name or figure</label><input value="alynva">
+    <h2 style="margin-top:var(--s5)">Clip 1 settings</h2>
+    <label>Pose</label>
+    <div class="chips">
+      <button class="chip" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M12 7v7m0 0-3 7m3-7 3 7M8 11h8"/></svg>Stand</button>
+      <button class="chip" aria-pressed="true"><svg class="i" viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="m9 21 3-7 3 3v4M7 11l4-4 4 3 3 1"/></svg>Walk</button>
+      <button class="chip" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="5" r="2"/><path d="M9 7v7h7v6M5 20v-6"/></svg>Sit</button>
+    </div>
+    <label>Add actions (any mix)</label>
+    <div class="chips">
+      <button class="chip" aria-pressed="true"><svg class="i" viewBox="0 0 24 24"><path d="M7 11V5a2 2 0 0 1 4 0v5m0-1V4a2 2 0 0 1 4 0v6m0-3a2 2 0 0 1 4 0v7a7 7 0 0 1-14 0v-2"/></svg>Wave</button>
+      <button class="chip" aria-pressed="true"><svg class="i" viewBox="0 0 24 24"><path d="M6 8h12l-2 13H8z M9 8V4h6v4"/></svg>Carry</button>
+      <button class="chip" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="10" rx="1"/><path d="M12 13v8"/></svg>Sign</button>
+      <button class="chip" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg>Smile</button>
+    </div>
+    <label>Direction</label><select><option>2 – down right</option></select>
+    <label>Length</label><input value="16 frames">
+  </section>
+  <section class="panel st">
+    <h2>Preview</h2>
+    <div class="stage"><img alt="avatar walks, waves and carries a drink" src="https://www.habbo.com/habbo-imaging/avatarimage?figure=hr-893-61.hd-180-1.ch-215-96.lg-280-93.sh-290-101&direction=2&head_direction=2&action=wlk,wav,crr=2&gesture=sml&frame=1"></div>
+    <div class="bar">
+      <button class="btn"><svg class="i" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8z"/></svg>Play</button>
+      <span>8 fps · 24 frames · 3.0 s</span>
+    </div>
+  </section>
+  <section class="panel tl">
+    <h2>Timeline</h2>
+    <div class="timeline">
+      <div class="clip on"><b>Clip 1</b>Walk + wave + carry<br>16 frames</div>
+      <div class="clip"><b>Clip 2</b>Stand + sign 11<br>8 frames</div>
+      <button class="btn"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add clip</button>
+    </div>
+  </section>
+</main>
+</body>
+</html>
