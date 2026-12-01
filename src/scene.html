@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Group scene – Habbo Animator</title>
+	<meta name="description" content="Make one GIF with many Habbo avatars on one floor. Pick an example scene, change the avatars and save a looping GIF.">
+	<meta property="og:type" content="website">
+	<meta property="og:title" content="Group scene – Habbo Animator">
+	<meta property="og:description" content="Put many Habbo avatars on one floor: friends say hi, a café chat, a referee, talent show judges. Save it as one looping GIF.">
+	<meta property="og:url" content="https://aaimang.github.io/habbo-animator/scene.html">
+	<meta property="og:image" content="https://aaimang.github.io/habbo-animator/og-image.png">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="630">
+	<meta property="og:image:alt" content="Habbo Animator: two pixel avatars on isometric tiles, one with a cup and one with a heart sign. Text: Habbo Animator, make avatar GIFs.">
+	<meta name="twitter:card" content="summary_large_image">
+	<link rel="icon" href="favicon.svg" type="image/svg+xml">
+	<link rel="icon" href="favicon.ico" sizes="32x32">
+	<link rel="apple-touch-icon" href="apple-touch-icon.png">
+	<link rel="manifest" href="site.webmanifest">
+	<meta name="theme-color" content="#669BBC">
+	<link rel="stylesheet" href="static/style.css">
+</head>
+
+<body>
+	<header class="topbar">
+		<a class="brand" href="./" aria-label="Habbo Animator, single avatar page">
+			<span class="brand-logo"><img src="favicon.svg" alt="" width="34" height="34"></span>
+			<span class="brand-title"><span class="brand-word">Habbo</span> <span class="brand-tag">Animator</span></span>
+		</a>
+		<nav class="pagenav" aria-label="Pages">
+			<a href="./">One avatar</a>
+			<a href="scene.html" aria-current="page">Group scene</a>
+			<a href="guide.html">Guide</a>
+		</nav>
+		<button type="button" class="btn btn-primary" id="btn-gif">
+			<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/></svg>
+			<span><span class="long">Download </span>GIF</span>
+		</button>
+	</header>
+
+	<main class="layout layout-scene">
+		<h1 class="page-title">Group scene: many avatars in one GIF</h1>
+
+		<!-- Preview -->
+		<section class="panel stage-panel" aria-labelledby="h-preview">
+			<h2 id="h-preview">Preview</h2>
+			<div class="stage" id="stage">
+				<canvas id="canvas" width="320" height="240" aria-label="Animated scene preview"></canvas>
+			</div>
+			<p class="status" id="status" role="status">Loading…</p>
+			<div class="player">
+				<button type="button" class="btn" id="btn-play" aria-pressed="true">
+					<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M8 5v14M16 5v14"/><path class="i-play" d="m7 4 13 8-13 8z"/></svg>
+					<span>Pause</span>
+				</button>
+				<input type="range" id="scrub" min="0" max="0" value="0" aria-label="Frame">
+			</div>
+			<div class="field-row field-row-3">
+				<div class="field">
+					<label for="fps">Speed</label>
+					<select id="fps">
+						<option value="6">6 fps</option>
+						<option value="8">8 fps</option>
+						<option value="10">10 fps</option>
+						<option value="12">12 fps</option>
+					</select>
+				</div>
+				<div class="field">
+					<label for="zoom">GIF zoom</label>
+					<select id="zoom">
+						<option value="1">1×</option>
+						<option value="2">2×</option>
+						<option value="3">3×</option>
+					</select>
+				</div>
+				<div class="field">
+					<label for="bg">Background</label>
+					<select id="bg">
+						<option value="">Transparent</option>
+						<option value="#ffffff">White</option>
+						<option value="#FDF0D5">Cream</option>
+						<option value="#669BBC">Sky blue</option>
+						<option value="#003049">Navy</option>
+					</select>
+				</div>
+				<div class="field">
+					<label for="floor">Floor</label>
+					<select id="floor">
+						<option value="tiles">Tiles</option>
+						<option value="">No floor</option>
+					</select>
+				</div>
+				<div class="field">
+					<label for="size">Avatar size</label>
+					<select id="size">
+						<option value="n">Normal</option>
+						<option value="l">Large</option>
+					</select>
+				</div>
+			</div>
+
+			<div class="result" id="result" hidden>
+				<h3>Your GIF</h3>
+				<img id="result-img" alt="The scene GIF you made">
+				<p><a class="btn" id="result-link" download>Save again</a> <span id="result-info" class="hint"></span></p>
+			</div>
+		</section>
+
+		<!-- Scene and actors -->
+		<section class="panel scene-panel" aria-labelledby="h-scene">
+			<div class="time-head">
+				<h2 id="h-scene">Scene</h2>
+				<div class="field field-inline">
+					<label for="example">Example</label>
+					<select id="example"></select>
+				</div>
+			</div>
+			<p class="hint" id="example-note"></p>
+
+			<div class="field">
+				<label for="hotel">Hotel for Habbo names</label>
+				<select id="hotel">
+					<option value="com">habbo.com</option>
+					<option value="com.br">habbo.com.br</option>
+					<option value="es">habbo.es</option>
+					<option value="de">habbo.de</option>
+					<option value="fr">habbo.fr</option>
+					<option value="it">habbo.it</option>
+					<option value="nl">habbo.nl</option>
+					<option value="fi">habbo.fi</option>
+					<option value="com.tr">habbo.com.tr</option>
+				</select>
+			</div>
+
+			<h3>Avatars in this scene</h3>
+			<p class="hint">Put your own Habbo name on any avatar. Its actions stay the same.</p>
+			<ol class="actor-list" id="actors"></ol>
+
+			<div class="add-row">
+				<button type="button" class="btn" id="add-mine">
+					<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+					Add my One-avatar timeline
+				</button>
+				<button type="button" class="btn" id="add-idle">
+					<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+					Add a standing avatar
+				</button>
+			</div>
+			<p class="hint">"Add my One-avatar timeline" copies the clips you made on the <a href="./">One avatar</a> page into this scene.</p>
+		</section>
+	</main>
+
+	<footer class="footer">
+		<p>Images come from the public Habbo imager. This tool is not made by or connected to Sulake or Habbo.</p>
+		<p><a href="guide.html">Guide</a> · <a href="disclaimer.html">Disclaimer</a> · <a href="https://github.com/aaimang/habbo-animator">Source on GitHub</a></p>
+	</footer>
+
+	<script src="lib/gif-encoder.js"></script>
+	<script src="lib/clip-renderer.js"></script>
+	<script src="lib/clip-helpers.js"></script>
+	<script src="lib/scene-renderer.js"></script>
+	<script src="lib/scene-examples.js"></script>
+	<script src="static/scene.js"></script>
+</body>
+
+</html>

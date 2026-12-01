@@ -1,0 +1,395 @@
+/**
+ * Group scene page.
+ *
+ * Holds the scene state (actors, look options), binds the form, plays the
+ * preview and exports the GIF. Planning and drawing live in
+ * lib/scene-renderer.js. Example scenes live in lib/scene-examples.js.
+ */
+
+const SCENE_STORE_KEY = "habbo-animator:scene:v1";
+/** Key of the One avatar page state, read by "Add my One-avatar timeline". */
+const SINGLE_STORE_KEY = "habbo-animator:v1";
+const MAX_ACTORS = 8;
+const MAX_SCENE_FRAMES = 400;
+/** Floor tile colours from the page palette (white, cream, navy). */
+const FLOOR_LOOK = { a: "#ffffff", b: "#FDF0D5", line: "#003049" };
+
+/** @returns {object} The scene state for an example. */
+function exampleState(key) {
+	return {
+		example: key,
+		hotel: "com",
+		fps: 8,
+		zoom: 2,
+		bg: "#669BBC",
+		floor: "tiles",
+		size: "n",
+		actors: structuredClone(SCENES[key].actors),
+	};
+}
+
+/** Pick the start state: ?example= in the URL, then the saved state, then the first example. */
+function loadSceneState() {
+	const fromUrl = new URLSearchParams(location.search).get("example");
+	if (fromUrl && SCENES[fromUrl]) return exampleState(fromUrl);
+	try {
+		const s = JSON.parse(localStorage.getItem(SCENE_STORE_KEY));
+		if (s && Array.isArray(s.actors) && s.actors.length) {
+			s.actors = s.actors.slice(0, MAX_ACTORS).map(cleanActor).filter(Boolean);
+			if (s.actors.length) return { ...exampleState(Object.keys(SCENES)[0]), ...s, actors: s.actors };
+		}
+	} catch {
+		// Bad saved data: start from an example.
+	}
+	return exampleState(Object.keys(SCENES)[0]);
+}
+
+/** Force a saved actor back into a valid shape, or null. */
+function cleanActor(a) {
+	if (!a || !Array.isArray(a.clips) || !a.clips.length) return null;
+	const num = (v, d) => (Number.isFinite(v) ? Math.max(-20, Math.min(20, v)) : d);
+	return {
+		name: String(a.name ?? "Avatar").slice(0, 40),
+		mode: a.mode === "user" ? "user" : "figure",
+		value: String(a.value ?? ""),
+		tile: [num(a.tile?.[0], 0), num(a.tile?.[1], 0)],
+		clips: a.clips.map((c) => newClip(c)),
+	};
+}
+
+const scene = loadSceneState();
+const saveScene = () => localStorage.setItem(SCENE_STORE_KEY, JSON.stringify(scene));
+
+/* ---------- DOM ---------- */
+const q = (sel) => document.querySelector(sel);
+const ui = {
+	example: q("#example"),
+	note: q("#example-note"),
+	hotel: q("#hotel"),
+	actors: q("#actors"),
+	fps: q("#fps"),
+	zoom: q("#zoom"),
+	bg: q("#bg"),
+	floor: q("#floor"),
+	size: q("#size"),
+	canvas: q("#canvas"),
+	stage: q("#stage"),
+	status: q("#status"),
+	play: q("#btn-play"),
+	scrub: q("#scrub"),
+	gif: q("#btn-gif"),
+	result: q("#result"),
+	resultImg: q("#result-img"),
+	resultLink: q("#result-link"),
+	resultInfo: q("#result-info"),
+};
+const sctx = ui.canvas.getContext("2d");
+
+for (const [key, s] of Object.entries(SCENES)) ui.example.append(new Option(s.label, key));
+ui.example.append(new Option("Your own scene", ""));
+
+/** How long one actor's timeline is, in frames. */
+const actorFrames = (a) => a.clips.reduce((n, c) => n + c.frames, 0);
+
+function writeSceneForm() {
+	ui.example.value = scene.example in SCENES ? scene.example : "";
+	ui.note.textContent = SCENES[scene.example]?.note
+		?? "Your own scene. Actors that end sooner keep their last pose until the longest one ends.";
+	ui.hotel.value = scene.hotel;
+	ui.fps.value = scene.fps;
+	ui.zoom.value = scene.zoom;
+	ui.bg.value = scene.bg;
+	ui.floor.value = scene.floor;
+	ui.size.value = scene.size;
+	ui.stage.style.background = scene.bg || "";
+	renderActors();
+}
+
+/** Build the actor cards. Text goes in with textContent, never as HTML. */
+function renderActors() {
+	ui.actors.innerHTML = "";
+	scene.actors.forEach((a, i) => {
+		const li = document.createElement("li");
+		li.className = "actor-card";
+		li.innerHTML = `
+			<div class="actor-head">
+				<b class="actor-name"></b>
+				<span class="hint actor-meta"></span>
+				<button type="button" class="btn btn-icon btn-danger" data-act="remove" aria-label="Remove this avatar" title="Remove">
+					<svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
+				</button>
+			</div>
+			<div class="field-row">
+				<div class="field">
+					<label>Look up by</label>
+					<select data-field="mode">
+						<option value="figure">Figure code</option>
+						<option value="user">Habbo name</option>
+					</select>
+				</div>
+				<div class="field">
+					<label>Start tile (x, y)</label>
+					<div class="tile-inputs">
+						<input type="number" data-field="tx" min="-20" max="20" inputmode="numeric" aria-label="Start tile x">
+						<input type="number" data-field="ty" min="-20" max="20" inputmode="numeric" aria-label="Start tile y">
+					</div>
+				</div>
+			</div>
+			<div class="field">
+				<label></label>
+				<input data-field="value" autocomplete="off" spellcheck="false">
+			</div>`;
+		li.querySelector(".actor-name").textContent = `${i + 1}. ${a.name}`;
+		li.querySelector(".actor-meta").textContent = `${actorFrames(a)} frames · ${a.clips.length} clips`;
+		const id = `actor-${i}`;
+		const labels = li.querySelectorAll("label");
+		const mode = li.querySelector("[data-field=mode]");
+		const value = li.querySelector("[data-field=value]");
+		mode.id = `${id}-mode`; labels[0].htmlFor = mode.id;
+		const tx = li.querySelector("[data-field=tx]");
+		tx.id = `${id}-tx`; labels[1].htmlFor = tx.id;
+		value.id = `${id}-value`; labels[2].htmlFor = value.id;
+		labels[2].textContent = a.mode === "user" ? "Habbo name" : "Figure code";
+		value.placeholder = a.mode === "user" ? "for example: alynva" : "hr-893-61.hd-180-1…";
+		mode.value = a.mode;
+		value.value = a.value;
+		tx.value = a.tile[0];
+		li.querySelector("[data-field=ty]").value = a.tile[1];
+		li.dataset.index = i;
+		ui.actors.append(li);
+	});
+	q("#add-mine").disabled = q("#add-idle").disabled = scene.actors.length >= MAX_ACTORS;
+}
+
+ui.actors.addEventListener("input", (e) => {
+	const li = e.target.closest(".actor-card");
+	if (!li) return;
+	const a = scene.actors[+li.dataset.index];
+	const f = e.target.dataset.field;
+	if (f === "mode") {
+		a.mode = e.target.value;
+		a.value = "";
+		sceneChanged(true, 0, true);
+		return;
+	}
+	if (f === "value") a.value = e.target.value;
+	if (f === "tx" || f === "ty") {
+		const n = Math.round(Number(e.target.value));
+		if (!Number.isFinite(n)) return;
+		a.tile[f === "tx" ? 0 : 1] = Math.max(-20, Math.min(20, n));
+	}
+	scene.example = "";
+	sceneChanged(true, f === "value" ? 600 : 200, false);
+});
+ui.actors.addEventListener("click", (e) => {
+	const b = e.target.closest("[data-act=remove]");
+	if (!b) return;
+	if (scene.actors.length === 1) {
+		setSceneStatus("A scene needs at least one avatar.", true);
+		return;
+	}
+	scene.actors.splice(+b.closest(".actor-card").dataset.index, 1);
+	scene.example = "";
+	sceneChanged(true, 0, true);
+});
+
+ui.example.addEventListener("change", () => {
+	if (!SCENES[ui.example.value]) return;
+	const keep = { fps: scene.fps, zoom: scene.zoom, bg: scene.bg, floor: scene.floor, size: scene.size, hotel: scene.hotel };
+	Object.assign(scene, exampleState(ui.example.value), keep);
+	sceneChanged(true, 0, true);
+});
+ui.hotel.addEventListener("change", () => {
+	scene.hotel = ui.hotel.value;
+	sceneChanged(true, 0, false);
+});
+for (const [el, key, rebuild] of [[ui.fps, "fps", false], [ui.zoom, "zoom", false], [ui.bg, "bg", false], [ui.floor, "floor", false], [ui.size, "size", true]]) {
+	el.addEventListener("change", () => {
+		scene[key] = key === "fps" || key === "zoom" ? +el.value : el.value;
+		sceneChanged(rebuild, 0, false);
+		if (!rebuild) resizeSceneCanvas();
+	});
+}
+
+/** A free start tile next to the actors already in the scene. */
+function freeTile() {
+	const used = new Set(scene.actors.map((a) => a.tile.join(",")));
+	for (let r = 0; r < 10; r++) {
+		for (const t of [[r, -1], [-1, r], [r, 2], [2, r]]) {
+			if (!used.has(t.join(","))) return t;
+		}
+	}
+	return [0, 0];
+}
+
+q("#add-mine").addEventListener("click", () => {
+	let saved = null;
+	try { saved = JSON.parse(localStorage.getItem(SINGLE_STORE_KEY)); } catch { /* none */ }
+	if (!saved?.clips?.length) {
+		setSceneStatus("No timeline found. Make one on the One avatar page first.", true);
+		return;
+	}
+	const a = cleanActor({
+		name: "My timeline",
+		mode: saved.avatar?.mode,
+		value: saved.avatar?.value ?? "",
+		tile: freeTile(),
+		clips: saved.clips,
+	});
+	scene.actors.push(a);
+	scene.example = "";
+	sceneChanged(true, 0, true);
+});
+q("#add-idle").addEventListener("click", () => {
+	const figures = Object.values(FIGURES);
+	scene.actors.push({
+		name: "Standing avatar",
+		mode: "figure",
+		value: figures[scene.actors.length % figures.length],
+		tile: freeTile(),
+		clips: [stand(3, 12, { gesture: "sml" }), blink("stand", 3), stand(3, 11, { gesture: "sml" })],
+	});
+	scene.example = "";
+	sceneChanged(true, 0, true);
+});
+
+/* ---------- Preview ---------- */
+let sBuilt = null;
+let sToken = 0;
+let sTimer = 0;
+let sCur = 0;
+let sPlaying = true;
+
+function setSceneStatus(text, isError = false) {
+	ui.status.textContent = text;
+	ui.status.classList.toggle("error", isError);
+}
+
+/**
+ * Call after any change.
+ * @param {boolean} rebuild True when frames change and images must load.
+ * @param {number} wait Debounce time in ms.
+ * @param {boolean} redrawCards True when the actor cards must be built again.
+ */
+function sceneChanged(rebuild, wait = 150, redrawCards = true) {
+	saveScene();
+	if (redrawCards) writeSceneForm();
+	else {
+		ui.example.value = scene.example in SCENES ? scene.example : "";
+		ui.note.textContent = SCENES[scene.example]?.note
+			?? "Your own scene. Actors that end sooner keep their last pose until the longest one ends.";
+		ui.stage.style.background = scene.bg || "";
+	}
+	if (!rebuild) return;
+	clearTimeout(sTimer);
+	sTimer = setTimeout(rebuildScene, wait);
+}
+
+/** Look options for drawing. */
+const sceneLook = () => ({
+	background: scene.bg || null,
+	floor: scene.floor ? FLOOR_LOOK : null,
+	zoom: scene.zoom,
+	fps: scene.fps,
+});
+
+async function rebuildScene() {
+	const token = ++sToken;
+	const empty = scene.actors.findIndex((a) => !a.value.trim());
+	if (empty >= 0) {
+		setSceneStatus(`Avatar ${empty + 1} needs a ${scene.actors[empty].mode === "user" ? "Habbo name" : "figure code"}.`, true);
+		return;
+	}
+	const plan = planScene(scene.actors, { hotel: scene.hotel, size: scene.size });
+	if (plan.length > MAX_SCENE_FRAMES) {
+		setSceneStatus(`The scene has ${plan.length} frames. Use ${MAX_SCENE_FRAMES} or fewer.`, true);
+		return;
+	}
+	setSceneStatus("Loading avatar images…");
+	try {
+		const imgs = await loadScene(plan, (d, n) => {
+			if (token === sToken) setSceneStatus(`Loading avatar images ${d} of ${n}…`);
+		});
+		if (token !== sToken) return;
+		sBuilt = { plan, imgs, box: null };
+		sCur = Math.min(sCur, plan.length - 1);
+		ui.scrub.max = plan.length - 1;
+		resizeSceneCanvas();
+	} catch (err) {
+		if (token === sToken) setSceneStatus(err.message, true);
+	}
+}
+
+function resizeSceneCanvas() {
+	if (!sBuilt) return;
+	sBuilt.box = sceneBox(sBuilt.plan, sBuilt.imgs, !!scene.floor);
+	ui.canvas.width = sBuilt.box.width * scene.zoom;
+	ui.canvas.height = sBuilt.box.height * scene.zoom;
+	ui.stage.style.background = scene.bg || "";
+	const n = sBuilt.plan.length;
+	setSceneStatus(`${scene.actors.length} avatars · ${n} frames · ${(n / scene.fps).toFixed(1)} s · GIF size ${ui.canvas.width} × ${ui.canvas.height} px`);
+	drawSceneNow();
+}
+
+function drawSceneNow() {
+	if (!sBuilt?.box) return;
+	drawScene(sctx, sBuilt.plan, sBuilt.imgs, sCur, sBuilt.box, sceneLook());
+	ui.scrub.value = sCur;
+}
+
+let sLast = 0;
+function sceneTick(now) {
+	requestAnimationFrame(sceneTick);
+	if (!sPlaying || !sBuilt?.box) return;
+	if (now - sLast < 1000 / scene.fps) return;
+	sLast = now;
+	sCur = (sCur + 1) % sBuilt.plan.length;
+	drawSceneNow();
+}
+requestAnimationFrame(sceneTick);
+
+function setScenePlaying(on) {
+	sPlaying = on;
+	ui.play.setAttribute("aria-pressed", String(on));
+	ui.play.querySelector("span").textContent = on ? "Pause" : "Play";
+}
+ui.play.addEventListener("click", () => setScenePlaying(!sPlaying));
+ui.scrub.addEventListener("input", () => {
+	setScenePlaying(false);
+	sCur = +ui.scrub.value;
+	drawSceneNow();
+});
+
+/* ---------- GIF export ---------- */
+ui.gif.addEventListener("click", async () => {
+	ui.gif.disabled = true;
+	const label = ui.gif.querySelector("span");
+	const labelHtml = label.innerHTML;
+	label.textContent = "Making GIF…";
+	try {
+		clearTimeout(sTimer);
+		await rebuildScene();
+		if (!sBuilt?.box) throw new Error(ui.status.textContent || "No frames to save.");
+		await new Promise((r) => setTimeout(r, 30));
+		const blob = renderSceneGif(sBuilt.plan, sBuilt.imgs, sceneLook());
+		const url = URL.createObjectURL(blob);
+		const file = `habbo-scene-${scene.example || "custom"}-${Date.now()}.gif`;
+		if (ui.resultImg.src.startsWith("blob:")) URL.revokeObjectURL(ui.resultImg.src);
+		ui.resultImg.src = url;
+		ui.resultLink.href = url;
+		ui.resultLink.download = file;
+		ui.resultInfo.textContent = `${file} · ${(blob.size / 1024).toFixed(1)} KB`;
+		ui.result.hidden = false;
+		ui.resultLink.click();
+		ui.result.scrollIntoView({ behavior: "smooth", block: "nearest" });
+	} catch (err) {
+		setSceneStatus(err.message, true);
+	} finally {
+		ui.gif.disabled = false;
+		label.innerHTML = labelHtml;
+	}
+});
+
+/* ---------- Start ---------- */
+writeSceneForm();
+rebuildScene();
