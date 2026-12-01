@@ -253,6 +253,20 @@ el.compass.append(compassGrid);
 for (const [key, p] of Object.entries(PRESETS)) {
 	el.preset.append(new Option(p.label, key));
 }
+/* Hand item menu: drinks and food first (they can also be drunk), then other things. */
+{
+	const byName = (a, b) => handItemName(a[0]).localeCompare(handItemName(b[0]));
+	const groups = [
+		["Drinks and food (carry or drink)", HAND_ITEMS.filter((r) => r[2] !== null).sort(byName)],
+		["Things to hold", HAND_ITEMS.filter((r) => r[2] === null).sort(byName)],
+	];
+	for (const [label, rows] of groups) {
+		const g = document.createElement("optgroup");
+		g.label = label;
+		for (const [id] of rows) g.append(new Option(`${handItemName(id)} (#${id})`, id));
+		el.handItem.append(g);
+	}
+}
 for (const [id, name] of Object.entries(SIGNS)) {
 	el.sign.append(new Option(/^\d+$/.test(name) ? `Number ${name}` : name, id));
 }
@@ -290,9 +304,10 @@ function writeForm() {
 	document.querySelector(`input[name=pose][value=${c.pose}]`).checked = true;
 	el.move.checked = c.move;
 	el.tileFrames.value = String(c.tileFrames);
-	const walking = c.pose === "walk";
-	el.move.disabled = el.tileFrames.disabled = !walking;
-	el.moveRow.setAttribute("aria-disabled", String(!walking));
+	// Walk and Lay can move. A moving Lay is a roll on the floor.
+	const canMove = c.pose === "walk" || c.pose === "lay";
+	el.move.disabled = el.tileFrames.disabled = !canMove;
+	el.moveRow.setAttribute("aria-disabled", String(!canMove));
 
 	const lay = c.pose === "lay";
 	el.layNote.hidden = !lay;
@@ -304,6 +319,10 @@ function writeForm() {
 	}
 	el.signOn.checked = c.sign >= 0;
 	el.signOn.disabled = lay;
+	// An old saved number that is not an item ID gets its own menu entry.
+	if (![...el.handItem.options].some((o) => +o.value === c.handItem)) {
+		el.handItem.append(new Option(`Hand item #${c.handItem}`, c.handItem));
+	}
 	el.handItem.value = c.handItem;
 	el.handField.hidden = c.hand === "none" || lay;
 	el.sign.value = c.sign < 0 ? 11 : c.sign;
@@ -337,10 +356,11 @@ function clipSummary(c) {
 	const parts = [POSE_NAMES[c.pose]];
 	if (c.pose !== "lay") {
 		if (c.wave) parts.push("wave");
-		if (c.hand !== "none") parts.push(`${c.hand} ${c.handItem}`);
+		if (c.hand !== "none") parts.push(`${c.hand} ${handItemName(c.handItem).toLowerCase()}`);
 		if (c.sign >= 0) parts.push(`sign ${SIGNS[c.sign] ?? c.sign}`);
 	}
 	if (GESTURE_NAMES[c.gesture]) parts.push(GESTURE_NAMES[c.gesture]);
+	if (c.pose === "lay" && c.move) parts[0] = "Roll";
 	return parts.join(" + ");
 }
 

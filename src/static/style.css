@@ -419,17 +419,6 @@ legend { padding: 0; margin-bottom: var(--space-2); }
 	text-transform: uppercase;
 }
 
-/* Footer */
-.footer {
-	margin-top: var(--space-5);
-	padding: var(--space-5) var(--space-4) var(--space-6);
-	text-align: center;
-	font-size: var(--text-sm);
-	background: var(--c-bar);
-	border-top: var(--border);
-}
-.footer p { margin: var(--space-1) 0; }
-.footer a { display: inline-block; min-height: var(--tap); line-height: var(--tap); padding: 0 var(--space-2); }
 
 /* Simple page (disclaimer) */
 .doc { max-width: 720px; margin: 0 auto; padding: var(--space-6) var(--space-4); }
@@ -585,8 +574,102 @@ legend { padding: 0; margin-bottom: var(--space-2); }
 .example-card .btn { align-self: flex-start; }
 
 /* Inline links in text: extra padding makes a 44 px tall tap area with no change to the line layout. */
-.guide p a, .guide li a, .guide dd a, .doc p a, .hint a {
+.guide p a, .guide li a, .guide dd a, .doc p a, .hint a, .footer-legal a {
 	padding-block: 12px;
 	box-decoration-break: clone;
 	-webkit-box-decoration-break: clone;
 }
+
+.icon-fill { fill: currentColor; stroke: none; }
+
+/* Site footer: brand column, then link columns, then the required fan site disclaimer.
+ * Cream on navy is 12.3:1, sky on navy is 4.6:1. */
+.site-footer {
+	margin-top: var(--space-6);
+	background: var(--c-navy);
+	color: var(--c-cream);
+	border-top: var(--border);
+	padding: var(--space-6) var(--space-4) var(--space-5);
+}
+.footer-grid {
+	max-width: 1100px;
+	margin: 0 auto;
+	display: grid;
+	gap: var(--space-5);
+}
+@media (min-width: 760px) {
+	.footer-grid { grid-template-columns: 2fr 1fr 1fr; gap: var(--space-6); }
+}
+.footer-brand p { margin: var(--space-3) 0 var(--space-4); max-width: 42ch; line-height: 1.6; }
+.footer-logo {
+	display: inline-flex; align-items: center; gap: var(--space-3);
+	min-height: var(--tap);
+	color: var(--c-white);
+	font-weight: 900; font-size: var(--text-lg);
+	text-transform: uppercase;
+	text-decoration: none;
+}
+.footer-logo .brand-logo { padding: 2px; border-color: var(--c-cream); box-shadow: 3px 3px 0 var(--c-sky); }
+.footer-logo .brand-logo img { width: 28px; height: 28px; }
+.footer-icons { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.footer-icons a {
+	width: var(--tap); height: var(--tap);
+	display: grid; place-items: center;
+	color: var(--c-cream);
+	background: rgb(255 255 255 / 0.08);
+	border: 2px solid var(--c-sky);
+	border-radius: var(--radius-sm);
+	box-shadow: 3px 3px 0 rgb(0 0 0 / 0.35);
+	transition: transform 80ms, box-shadow 80ms;
+}
+.footer-icons a:hover { background: var(--c-sky); color: var(--c-navy); }
+.footer-icons a:active { transform: translate(3px, 3px); box-shadow: none; }
+.footer-col h2 {
+	font-size: var(--text-sm);
+	letter-spacing: 0.08em;
+	color: var(--c-sky);
+	margin-bottom: var(--space-2);
+	transform: none; border: 0; background: none; padding: 0;
+}
+.footer-col ul { list-style: none; margin: 0; padding: 0; }
+.footer-col a {
+	min-height: var(--tap);
+	min-width: var(--tap);
+	display: inline-flex; align-items: center; gap: var(--space-1);
+	color: var(--c-cream);
+	font-weight: 500;
+	text-decoration: none;
+}
+.footer-col a:hover { color: var(--c-white); text-decoration: underline; text-underline-offset: 3px; }
+.footer-col a[aria-current="page"] { color: var(--c-white); font-weight: 800; }
+.footer-col a[aria-current="page"]::before { content: "▸ "; color: var(--c-sky); }
+.site-footer a:focus-visible { outline: 3px solid var(--c-sky); outline-offset: 2px; }
+.footer-legal {
+	max-width: 1100px;
+	margin: var(--space-5) auto 0;
+	padding-top: var(--space-4);
+	border-top: 1px solid rgb(253 240 213 / 0.25);
+	font-size: var(--text-sm);
+	line-height: 1.6;
+}
+.footer-legal a { color: var(--c-cream); white-space: nowrap; padding-block: 14px; }
+.icon-sm { width: 14px; height: 14px; }
+.visually-hidden {
+	position: absolute; width: 1px; height: 1px;
+	overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
+/* Icons in the top navigation */
+.pagenav a { gap: var(--space-2); }
+.pagenav a .icon { width: 18px; height: 18px; }
+
+/* Policy quote on the disclaimer page */
+.policy-quote {
+	margin: 0;
+	padding: var(--space-3) var(--space-4);
+	border-left: 6px solid var(--c-red);
+	background: var(--c-cream);
+	border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+	font-weight: 600;
+}
+.doc ul { margin: 0; padding-left: var(--space-5); display: flex; flex-direction: column; gap: var(--space-1); }

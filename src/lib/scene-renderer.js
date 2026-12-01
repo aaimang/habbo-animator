@@ -24,6 +24,13 @@ const SCENE_FOOT = { x: 32, y: 104 };
 const SCENE_SIT_DROP = 6;
 
 /**
+ * Extra drop in pixels for the Lay pose (normal size), after imageOffset()
+ * lines the image bottom up with a standing avatar. It moves the lying body
+ * from above the tile onto the tile. Value set by eye.
+ */
+const SCENE_LAY_DROP = 18;
+
+/**
  * @typedef SceneActor
  * @property {string} name Short label shown in the page.
  * @property {"user"|"figure"} mode Look up a Habbo name or use a figure code.
@@ -47,7 +54,7 @@ function tileToScreen(tx, ty, scale = 1) {
 /**
  * @typedef SceneTrack
  * @property {PlannedFrame[]} frames
- * @property {{ tx: number, ty: number, sit: boolean }[]} spots Tile position and pose per frame.
+ * @property {{ tx: number, ty: number, sit: boolean, lay: boolean }[]} spots Tile position and pose per frame.
  */
 
 /**
@@ -73,7 +80,8 @@ function planScene(actors, { hotel, size }) {
 			const ty = a.tile[1] + (oy - ox) / 2;
 			x0 = Math.min(x0, tx); x1 = Math.max(x1, tx);
 			y0 = Math.min(y0, ty); y1 = Math.max(y1, ty);
-			return { tx, ty, sit: clips[f.clipIndex].pose === "sit" };
+			const pose = clips[f.clipIndex].pose;
+			return { tx, ty, sit: pose === "sit", lay: pose === "lay" };
 		});
 		return { frames, spots };
 	});
@@ -117,10 +125,13 @@ function sceneItems(plan, imgs, i) {
 		const j = Math.min(i, t.frames.length - 1);
 		const spot = t.spots[j];
 		const [sx, sy] = tileToScreen(spot.tx, spot.ty, s);
+		const img = imgs[k][j];
+		const [dx, dy] = imageOffset(img);
+		const drop = spot.sit ? SCENE_SIT_DROP : spot.lay ? SCENE_LAY_DROP : 0;
 		return {
-			img: imgs[k][j],
-			x: sx - SCENE_FOOT.x * s,
-			y: sy - SCENE_FOOT.y * s + (spot.sit ? SCENE_SIT_DROP * s : 0),
+			img,
+			x: sx - SCENE_FOOT.x * s + dx,
+			y: sy - SCENE_FOOT.y * s + dy + drop * s,
 			depth: spot.tx + spot.ty,
 			order: k,
 		};
