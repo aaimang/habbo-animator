@@ -1,70 +1,244 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
 	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>Habbo Animator</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Habbo Animator – make avatar GIFs</title>
+	<meta name="description" content="Make an animated GIF of a Habbo avatar. Walk, wave, carry, hold a sign and change face in one clip, then join clips on a timeline.">
+	<meta property="og:type" content="website">
+	<meta property="og:title" content="Habbo Animator – make avatar GIFs">
+	<meta property="og:description" content="Make a GIF of a Habbo avatar that walks while it waves, carries, holds a sign or smiles. Join clips on a timeline. Runs in your browser.">
+	<meta property="og:url" content="https://aaimang.github.io/habbo-animator/">
+	<meta property="og:image" content="https://aaimang.github.io/habbo-animator/og-image.png">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="630">
+	<meta property="og:image:alt" content="Habbo Animator: two pixel avatars on isometric tiles, one with a cup and one with a heart sign. Text: Habbo Animator, make avatar GIFs.">
+	<meta name="twitter:card" content="summary_large_image">
+	<link rel="icon" href="favicon.svg" type="image/svg+xml">
+	<link rel="icon" href="favicon.ico" sizes="32x32">
+	<link rel="apple-touch-icon" href="apple-touch-icon.png">
+	<link rel="manifest" href="site.webmanifest">
+	<meta name="theme-color" content="#669BBC">
 	<link rel="stylesheet" href="static/style.css">
 </head>
 
 <body>
-	<h1>Animator</h1>
-	<section>
-		<div id="creator">
-			<div class="sequence">
-				<h2>Sequence</h2>
-				<form class="step-list">
-				</form>
-				<div class="controls">
-					<div class="btn-group">
-						<button type="button" data-handler="add-step">add step</button>
-						<button type="button" data-handler="add-delay">add delay</button>
-					</div>
-					<hr />
-					<button type="button" data-handler="reset">reset</button>
-					<button type="button" data-handler="save-seq" disabled>save</button>
-				</div>
-			</div>
-			<hr />
-			<div class="preview">
-				<h2>Animation</h2>
-				<form id="form-preview">
-					<select name="sequence">
-					</select>
-					<select name="avatar">
-						<option selected>live avatar</option>
-						<option>figure</option>
-					</select>
-					<div class="avatar-field">
-						<input type="text" name="hotel" placeholder="Hotel" value="com.br" list="hotels">
-						<input type="text" name="nickname" placeholder="Nickname" value="alynva">
-					</div>
-					<datalist id="hotels">
-						<option value="com">
-						<option value="com.br">
-						<option value="es">
-						<option value="nl">
-						<option value="de">
-						<option value="fr">
-					</datalist>
-				</form>
-				<div class="avatar"></div>
-				<div class="controls">
-					<button type="button" data-handler="save-anim" disabled>save</button>
-				</div>
-			</div>
+	<header class="topbar">
+		<div class="brand">
+			<span class="brand-logo"><img src="favicon.svg" alt="" width="34" height="34"></span>
+			<h1 class="brand-title"><span class="brand-word">Habbo</span> <span class="brand-tag">Animator</span></h1>
 		</div>
-	</section>
-	<section>
-		<div id="creations">
-			<h2>My creations</h2>
-			<div class="list"></div>
-		</div>
-	</section>
+		<nav class="pagenav" aria-label="Pages">
+			<a href="./" aria-current="page">One avatar</a>
+			<a href="scene.html">Group scene</a>
+			<a href="guide.html">Guide</a>
+		</nav>
+		<button type="button" class="btn btn-primary" id="btn-gif">
+			<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/></svg>
+			<span><span class="long">Download </span>GIF</span>
+		</button>
+	</header>
 
-	<script src="lib/animator.js"></script>
-	<script src="static/script.js"></script>
+	<main class="layout">
+		<!-- Avatar + selected clip settings -->
+		<section class="panel side" aria-labelledby="h-avatar">
+			<h2 id="h-avatar">Avatar</h2>
+			<div class="field-row">
+				<div class="field">
+					<label for="hotel">Hotel</label>
+					<select id="hotel">
+						<option value="com">habbo.com</option>
+						<option value="com.br">habbo.com.br</option>
+						<option value="es">habbo.es</option>
+						<option value="de">habbo.de</option>
+						<option value="fr">habbo.fr</option>
+						<option value="it">habbo.it</option>
+						<option value="nl">habbo.nl</option>
+						<option value="fi">habbo.fi</option>
+						<option value="com.tr">habbo.com.tr</option>
+					</select>
+				</div>
+				<div class="field">
+					<label for="size">Size</label>
+					<select id="size">
+						<option value="n">Normal</option>
+						<option value="l">Large</option>
+					</select>
+				</div>
+			</div>
+			<fieldset class="segmented">
+				<legend>Look up by</legend>
+				<label><input type="radio" name="mode" value="user" checked> Habbo name</label>
+				<label><input type="radio" name="mode" value="figure"> Figure code</label>
+			</fieldset>
+			<div class="field">
+				<label for="avatar-value" id="avatar-value-label">Habbo name</label>
+				<input id="avatar-value" autocomplete="off" spellcheck="false">
+			</div>
+
+			<div class="clip-head">
+				<h2 id="clip-title">Clip 1</h2>
+				<div class="icon-row">
+					<button type="button" class="btn btn-icon" id="clip-left" aria-label="Move clip earlier" title="Move earlier"><svg class="icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+					<button type="button" class="btn btn-icon" id="clip-right" aria-label="Move clip later" title="Move later"><svg class="icon" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+					<button type="button" class="btn btn-icon" id="clip-copy" aria-label="Duplicate clip" title="Duplicate"><svg class="icon" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></svg></button>
+					<button type="button" class="btn btn-icon btn-danger" id="clip-delete" aria-label="Delete clip" title="Delete"><svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+				</div>
+			</div>
+
+			<fieldset class="chips" id="pose">
+				<legend>Pose</legend>
+				<label class="chip"><input type="radio" name="pose" value="stand"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M12 7v7m0 0-3 7m3-7 3 7M8 11h8"/></svg>Stand</label>
+				<label class="chip"><input type="radio" name="pose" value="walk"><svg class="icon" viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="m9 21 3-7 3 3v4M7 11l4-4 4 3 3 1"/></svg>Walk</label>
+				<label class="chip"><input type="radio" name="pose" value="sit"><svg class="icon" viewBox="0 0 24 24"><circle cx="9" cy="5" r="2"/><path d="M9 7v7h7v6M5 20v-6"/></svg>Sit</label>
+				<label class="chip"><input type="radio" name="pose" value="lay"><svg class="icon" viewBox="0 0 24 24"><circle cx="5" cy="13" r="2"/><path d="M8 14h13M3 18h18"/></svg>Lay</label>
+			</fieldset>
+
+			<div class="move-row" id="move-row">
+				<label class="switch"><input type="checkbox" id="move"> Move across the stage</label>
+				<div class="field field-inline">
+					<label for="tile-frames">Speed</label>
+					<select id="tile-frames">
+						<option value="2">Fast</option>
+						<option value="4">Normal</option>
+						<option value="6">Slow</option>
+						<option value="8">Very slow</option>
+					</select>
+				</div>
+			</div>
+
+			<fieldset class="chips" id="actions">
+				<legend>Add actions <span class="hint">(mix any of them)</span></legend>
+				<label class="chip"><input type="checkbox" id="wave"><svg class="icon" viewBox="0 0 24 24"><path d="M7 11V5a2 2 0 0 1 4 0v5m0-1V4a2 2 0 0 1 4 0v6m0-3a2 2 0 0 1 4 0v7a7 7 0 0 1-14 0v-2"/></svg>Wave</label>
+				<label class="chip"><input type="checkbox" name="hand" value="carry"><svg class="icon" viewBox="0 0 24 24"><path d="M6 8h12l-2 13H8zM9 8V4h6v4"/></svg>Carry</label>
+				<label class="chip"><input type="checkbox" name="hand" value="drink"><svg class="icon" viewBox="0 0 24 24"><path d="M7 4h10l-1 16H8zM7 9h10"/></svg>Drink</label>
+				<label class="chip"><input type="checkbox" id="sign-on"><svg class="icon" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="10" rx="1"/><path d="M12 13v8"/></svg>Sign</label>
+			</fieldset>
+			<p class="hint" id="lay-note" hidden>The imager does not draw wave, hand items or signs when the avatar lays.</p>
+
+			<div class="field-row">
+				<div class="field" id="hand-item-field">
+					<label for="hand-item">Hand item ID</label>
+					<input id="hand-item" type="number" min="0" max="9999" inputmode="numeric">
+				</div>
+				<div class="field" id="sign-field">
+					<label for="sign">Sign</label>
+					<select id="sign"></select>
+				</div>
+			</div>
+
+			<div class="field">
+				<label for="gesture">Face</label>
+				<select id="gesture">
+					<option value="none">Normal</option>
+					<option value="sml">Smile</option>
+					<option value="sad">Sad</option>
+					<option value="agr">Angry</option>
+					<option value="srp">Surprised</option>
+					<option value="spk">Talk</option>
+					<option value="eyb">Eyes closed</option>
+				</select>
+			</div>
+
+			<div class="dir-row">
+				<fieldset class="compass" id="compass">
+					<legend>Body direction</legend>
+					<!-- Buttons are made by app.js in screen layout. -->
+				</fieldset>
+				<div class="field">
+					<label for="head">Head direction</label>
+					<select id="head">
+						<option value="same">Same as body</option>
+						<option value="-1">Turn left</option>
+						<option value="1">Turn right</option>
+					</select>
+				</div>
+			</div>
+
+			<div class="field">
+				<label for="frames">Length <span class="hint" id="frames-seconds"></span></label>
+				<input id="frames" type="number" min="1" max="240" inputmode="numeric">
+			</div>
+		</section>
+
+		<!-- Preview -->
+		<section class="panel stage-panel" aria-labelledby="h-preview">
+			<h2 id="h-preview">Preview</h2>
+			<div class="stage" id="stage" data-bg="checker">
+				<canvas id="canvas" width="128" height="160" aria-label="Animated avatar preview"></canvas>
+			</div>
+			<p class="status" id="status" role="status">Loading…</p>
+			<div class="player">
+				<button type="button" class="btn" id="btn-play" aria-pressed="true">
+					<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M8 5v14M16 5v14"/><path class="i-play" d="m7 4 13 8-13 8z"/></svg>
+					<span>Pause</span>
+				</button>
+				<input type="range" id="scrub" min="0" max="0" value="0" aria-label="Frame">
+			</div>
+			<div class="field-row field-row-3">
+				<div class="field">
+					<label for="fps">Speed</label>
+					<select id="fps">
+						<option value="6">6 fps</option>
+						<option value="8">8 fps</option>
+						<option value="10">10 fps</option>
+						<option value="12">12 fps</option>
+					</select>
+				</div>
+				<div class="field">
+					<label for="zoom">GIF zoom</label>
+					<select id="zoom">
+						<option value="1">1×</option>
+						<option value="2">2×</option>
+						<option value="3">3×</option>
+						<option value="4">4×</option>
+					</select>
+				</div>
+				<div class="field">
+					<label for="bg">Background</label>
+					<select id="bg">
+						<option value="">Transparent</option>
+						<option value="#ffffff">White</option>
+						<option value="#FDF0D5">Cream</option>
+						<option value="#669BBC">Sky blue</option>
+						<option value="#003049">Navy</option>
+						<option value="#000000">Black</option>
+					</select>
+				</div>
+			</div>
+
+			<div class="result" id="result" hidden>
+				<h3>Your GIF</h3>
+				<img id="result-img" alt="The GIF you made">
+				<p><a class="btn" id="result-link" download>Save again</a> <span id="result-info" class="hint"></span></p>
+			</div>
+		</section>
+
+		<!-- Timeline -->
+		<section class="panel time-panel" aria-labelledby="h-timeline">
+			<div class="time-head">
+				<h2 id="h-timeline">Timeline</h2>
+				<div class="field field-inline">
+					<label for="preset">Example</label>
+					<select id="preset">
+						<option value="">Choose…</option>
+					</select>
+				</div>
+			</div>
+			<p class="hint" id="preset-note">Clips play from left to right. The GIF loops back to the first clip.</p>
+			<div class="timeline" id="timeline" role="list"></div>
+		</section>
+	</main>
+
+	<footer class="footer">
+		<p>Images come from the public Habbo imager. This tool is not made by or connected to Sulake or Habbo.</p>
+		<p><a href="guide.html">Guide</a> · <a href="disclaimer.html">Disclaimer</a> · <a href="https://github.com/aaimang/habbo-animator">Source on GitHub</a></p>
+	</footer>
+
+	<script src="lib/gif-encoder.js"></script>
+	<script src="lib/clip-renderer.js"></script>
+	<script src="lib/clip-helpers.js"></script>
+	<script src="static/app.js"></script>
 </body>
 
 </html>
