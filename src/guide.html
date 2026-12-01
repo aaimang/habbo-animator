@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Guide – Habbo Animator</title>
+	<meta name="description" content="How to use Habbo Animator: make a GIF of one avatar or a group scene, step by step, with examples you can open in one click.">
+	<meta property="og:type" content="article">
+	<meta property="og:title" content="Guide – Habbo Animator">
+	<meta property="og:description" content="Step-by-step help for new users: make an avatar walk, wave and hold signs, build a group scene, and open ready examples in one click.">
+	<meta property="og:url" content="https://aaimang.github.io/habbo-animator/guide.html">
+	<meta property="og:image" content="https://aaimang.github.io/habbo-animator/og-image.png">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="630">
+	<meta property="og:image:alt" content="Habbo Animator: two pixel avatars on isometric tiles, one with a cup and one with a heart sign. Text: Habbo Animator, make avatar GIFs.">
+	<meta name="twitter:card" content="summary_large_image">
+	<link rel="icon" href="favicon.svg" type="image/svg+xml">
+	<link rel="icon" href="favicon.ico" sizes="32x32">
+	<link rel="apple-touch-icon" href="apple-touch-icon.png">
+	<link rel="manifest" href="site.webmanifest">
+	<meta name="theme-color" content="#669BBC">
+	<link rel="stylesheet" href="static/style.css">
+</head>
+
+<body>
+	<header class="topbar">
+		<a class="brand" href="./" aria-label="Habbo Animator, single avatar page">
+			<span class="brand-logo"><img src="favicon.svg" alt="" width="34" height="34"></span>
+			<span class="brand-title"><span class="brand-word">Habbo</span> <span class="brand-tag">Animator</span></span>
+		</a>
+		<nav class="pagenav" aria-label="Pages">
+			<a href="./">One avatar</a>
+			<a href="scene.html">Group scene</a>
+			<a href="guide.html" aria-current="page">Guide</a>
+		</nav>
+	</header>
+
+	<main class="guide">
+		<div class="panel guide-intro">
+			<h1>Guide: make your first avatar GIF</h1>
+			<p>Habbo Animator makes animated GIFs of Habbo avatars. Your avatar can walk while it waves, drinks, holds a sign or talks. You can also put many avatars in one scene. Everything runs in your browser. You do not need an account.</p>
+			<nav class="toc" aria-label="On this page">
+				<a href="#quick-start">Quick start</a>
+				<a href="#words">Words to know</a>
+				<a href="#one-avatar">One avatar, step by step</a>
+				<a href="#examples-one">One-avatar examples</a>
+				<a href="#group">Group scene</a>
+				<a href="#examples-group">Group examples</a>
+				<a href="#tips">Tips for natural motion</a>
+				<a href="#problems">Problems</a>
+			</nav>
+		</div>
+
+		<section class="panel" id="quick-start" aria-labelledby="h-quick">
+			<h2 id="h-quick">Quick start (1 minute)</h2>
+			<ol class="steps">
+				<li><b>Open an example.</b> Click <a href="index.html?example=hello">Walk in and wave hello</a>. The preview plays at once.</li>
+				<li><b>Put in your avatar.</b> In the <em>Avatar</em> panel, select your hotel, select <em>Habbo name</em> and type your name.</li>
+				<li><b>Save the GIF.</b> Click <em>Download GIF</em> at the top of the page.</li>
+			</ol>
+			<p class="hint">Your work stays in this browser. When you come back, your last avatar and clips are still there.</p>
+		</section>
+
+		<section class="panel" id="words" aria-labelledby="h-words">
+			<h2 id="h-words">Words to know</h2>
+			<dl class="terms">
+				<dt>Frame</dt>
+				<dd>One picture of the animation. At 8 fps (frames per second), 8 frames are 1 second.</dd>
+				<dt>Clip</dt>
+				<dd>One part of the animation with one pose and a set of actions, for example "walk + wave + smile for 16 frames".</dd>
+				<dt>Timeline</dt>
+				<dd>All clips in order, from left to right. The GIF plays them, then starts again at the first clip.</dd>
+				<dt>Direction</dt>
+				<dd>Where the avatar looks, from 0 to 7. Use the arrow buttons. 2 is down-right, 3 is to you, 4 is down-left, 7 is away from you.</dd>
+				<dt>Tile</dt>
+				<dd>One floor square. At normal speed, a walking avatar crosses 1 tile in 4 frames.</dd>
+			</dl>
+		</section>
+
+		<section class="panel" id="one-avatar" aria-labelledby="h-one">
+			<h2 id="h-one">One avatar, step by step</h2>
+			<ol class="steps">
+				<li><b>Avatar.</b> Select the hotel and the size. Select <em>Habbo name</em> to use a real avatar, or <em>Figure code</em> to paste a code such as <code>hr-893-61.hd-180-1.ch-215-96.lg-280-93.sh-290-101</code>.</li>
+				<li><b>Pose.</b> Select <em>Stand</em>, <em>Walk</em>, <em>Sit</em> or <em>Lay</em>. For Walk, turn on <em>Move across the stage</em> to make the avatar change place. Turn it off to walk on the spot.</li>
+				<li><b>Actions.</b> Add any mix of <em>Wave</em>, <em>Carry</em> or <em>Drink</em> (one hand item) and <em>Sign</em>. Then select a face: smile, sad, angry, surprised, talk or eyes closed.</li>
+				<li><b>Direction and length.</b> Click an arrow to turn the body. <em>Head direction</em> turns only the head one step. Type the length in frames.</li>
+				<li><b>More clips.</b> In the <em>Timeline</em>, click <em>Add clip</em>. The new clip starts as a copy of the last one. Click a clip to edit it. Use the arrow, copy and bin buttons to move, copy or delete it.</li>
+				<li><b>Check and save.</b> Use <em>Pause</em> and the slider to look at each frame. Set the speed, the GIF zoom and the background. Then click <em>Download GIF</em>.</li>
+			</ol>
+		</section>
+
+		<section class="panel" id="examples-one" aria-labelledby="h-ex-one">
+			<h2 id="h-ex-one">One-avatar examples</h2>
+			<p class="hint">Click <em>Open</em> to load an example. Then change it as you like.</p>
+			<ul class="example-grid">
+				<li class="example-card"><img src="guide-media/one-hello.gif" alt="An avatar walks in, waves and walks back" loading="lazy"><h3>Walk in and wave hello</h3><p>Walk, stop, turn to you, wave, blink, walk back.</p><a class="btn" href="index.html?example=hello">Open</a></li>
+				<li class="example-card"><img src="guide-media/one-coffee.gif" alt="An avatar walks a square with a cup and sips at one corner" loading="lazy"><h3>Coffee walk</h3><p>Carry a cup on a square path and stop for a sip.</p><a class="btn" href="index.html?example=coffee">Open</a></li>
+				<li class="example-card"><img src="guide-media/one-heart.gif" alt="An avatar walks with a heart sign" loading="lazy"><h3>Heart sign parade</h3><p>Walk with a sign up, stop and show it.</p><a class="btn" href="index.html?example=heart">Open</a></li>
+				<li class="example-card"><img src="guide-media/one-countdown.gif" alt="An avatar shows signs 3, 2, 1 and waves" loading="lazy"><h3>Countdown 3, 2, 1</h3><p>Number signs one after the other, then a wave.</p><a class="btn" href="index.html?example=countdown">Open</a></li>
+				<li class="example-card"><img src="guide-media/one-chat-stroll.gif" alt="An avatar talks while it walks" loading="lazy"><h3>Talk while walking</h3><p>Talk face with the head turned to you.</p><a class="btn" href="index.html?example=chat-stroll">Open</a></li>
+				<li class="example-card"><img src="guide-media/one-sit-drink.gif" alt="An avatar sits with a drink, sips and waves" loading="lazy"><h3>Sit down with a drink</h3><p>Walk in, sit, sip, talk, wave, stand up.</p><a class="btn" href="index.html?example=sit-drink">Open</a></li>
+			</ul>
+			<p class="hint">More examples are in the <em>Example</em> menu on the <a href="./">One avatar</a> page: Referee, Walk a square and wave, Turn around.</p>
+		</section>
+
+		<section class="panel" id="group" aria-labelledby="h-group">
+			<h2 id="h-group">Group scene: many avatars in one GIF</h2>
+			<ol class="steps">
+				<li><b>Pick a scene.</b> On the <a href="scene.html">Group scene</a> page, select a scene in the <em>Example</em> menu.</li>
+				<li><b>Use your friends.</b> In each avatar card, select <em>Habbo name</em> and type a name. The actions stay the same. Set <em>Hotel for Habbo names</em> one time for all cards.</li>
+				<li><b>Move an avatar.</b> Change <em>Start tile (x, y)</em>. A bigger x moves the avatar down-right. A bigger y moves it down-left. An avatar nearer to you is drawn in front.</li>
+				<li><b>Add your own animation.</b> Make a timeline on the <a href="./">One avatar</a> page. Then, on the Group scene page, click <em>Add my One-avatar timeline</em>.</li>
+				<li><b>Save.</b> Select the floor and the background, then click <em>Download GIF</em>.</li>
+			</ol>
+			<p class="hint">If avatars have timelines of different lengths, the shorter ones keep their last pose until the longest one ends.</p>
+		</section>
+
+		<section class="panel" id="examples-group" aria-labelledby="h-ex-group">
+			<h2 id="h-ex-group">Group examples</h2>
+			<ul class="example-grid example-grid-wide">
+				<li class="example-card"><img src="guide-media/scene-say-hi.gif" alt="Two avatars meet, wave in turn and talk" loading="lazy"><h3>Two friends say hi</h3><p>Two avatars meet face to face, wave in turn and talk.</p><a class="btn" href="scene.html?example=say-hi">Open</a></li>
+				<li class="example-card"><img src="guide-media/scene-cafe.gif" alt="Two avatars sit with drinks while a third walks past and waves" loading="lazy"><h3>Café chat</h3><p>Two friends sip and talk. A third walks past and waves.</p><a class="btn" href="scene.html?example=cafe">Open</a></li>
+				<li class="example-card"><img src="guide-media/scene-referee.gif" alt="A referee shows a yellow card and a red card to two players" loading="lazy"><h3>Referee stops a fight</h3><p>Two players argue. The referee shows a yellow and a red card.</p><a class="btn" href="scene.html?example=referee">Open</a></li>
+				<li class="example-card"><img src="guide-media/scene-talent-show.gif" alt="Three judges show scores 8, 9 and 10 to a performer" loading="lazy"><h3>Talent show judges</h3><p>A performer spins. Three judges show 8, 9 and 10.</p><a class="btn" href="scene.html?example=talent-show">Open</a></li>
+				<li class="example-card"><img src="guide-media/scene-friends-walk.gif" alt="Three friends walk a loop one behind the other" loading="lazy"><h3>Friends walk together</h3><p>Three friends walk a loop: one talks, one has a cup, one has a sign.</p><a class="btn" href="scene.html?example=friends-walk">Open</a></li>
+			</ul>
+		</section>
+
+		<section class="panel" id="tips" aria-labelledby="h-tips">
+			<h2 id="h-tips">Tips for natural motion</h2>
+			<ul class="tips">
+				<li><b>Pause before you turn.</b> Add a 1–2 frame Stand clip between a walk and a new action.</li>
+				<li><b>Blink.</b> Add a 1-frame clip with the face <em>Eyes closed</em> in a long still part.</li>
+				<li><b>Look at the viewer.</b> Set <em>Head direction</em> to turn the head while the body walks.</li>
+				<li><b>Loop with no jump.</b> Walk back the same number of frames in the opposite direction (for example, 12 frames at 2, then 12 frames at 6). The GIF then starts where it ends.</li>
+				<li><b>Use whole tiles.</b> At normal speed, use walk lengths that are a multiple of 4.</li>
+				<li><b>Signs.</b> 0–10 are numbers. The others are Heart, Skull, Exclamation mark, Football, Smiley, Red card and Yellow card.</li>
+				<li><b>Hand items.</b> The examples use 6 (a cup) and 9 (a pink drink). Try other numbers to see more items.</li>
+				<li><b>Lay.</b> In the Lay pose the imager does not show wave, hand items or signs.</li>
+			</ul>
+		</section>
+
+		<section class="panel" id="problems" aria-labelledby="h-problems">
+			<h2 id="h-problems">Problems</h2>
+			<dl class="terms">
+				<dt>"Could not load avatar image"</dt>
+				<dd>Check the spelling of the Habbo name and the hotel. A name from habbo.com.br does not work with habbo.com.</dd>
+				<dt>"The Habbo imager did not answer"</dt>
+				<dd>The Habbo image server is slow or busy. Wait a moment, then change any value or click <em>Download GIF</em> to try again.</dd>
+				<dt>The GIF file is large</dt>
+				<dd>Use GIF zoom 1× or 2×, fewer frames, or a solid background. A solid background makes a much smaller file than a transparent one.</dd>
+				<dt>The page looks old after an update</dt>
+				<dd>Reload the page and skip the cache: press Cmd+Shift+R on macOS, or Ctrl+Shift+R on Windows and Linux.</dd>
+			</dl>
+		</section>
+	</main>
+
+	<footer class="footer">
+		<p>Images come from the public Habbo imager. This tool is not made by or connected to Sulake or Habbo.</p>
+		<p><a href="./">One avatar</a> · <a href="scene.html">Group scene</a> · <a href="disclaimer.html">Disclaimer</a> · <a href="https://github.com/aaimang/habbo-animator">Source on GitHub</a></p>
+	</footer>
+</body>
+
+</html>
