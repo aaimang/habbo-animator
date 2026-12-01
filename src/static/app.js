@@ -183,6 +183,11 @@ const state = loadState();
 	}
 }
 const saveState = () => localStorage.setItem(STORE_KEY, JSON.stringify(state));
+// Save the example and drop ?example= from the address, so a reload keeps edits.
+if (new URLSearchParams(location.search).has("example")) {
+	saveState();
+	history.replaceState(null, "", location.pathname + location.hash);
+}
 
 /* ---------- DOM ---------- */
 const $ = (sel) => document.querySelector(sel);
@@ -253,20 +258,134 @@ el.compass.append(compassGrid);
 for (const [key, p] of Object.entries(PRESETS)) {
 	el.preset.append(new Option(p.label, key));
 }
-/* Hand item menu: drinks and food first (they can also be drunk), then other things. */
-{
-	const byName = (a, b) => handItemName(a[0]).localeCompare(handItemName(b[0]));
-	const groups = [
-		["Drinks and food (carry or drink)", HAND_ITEMS.filter((r) => r[2] !== null).sort(byName)],
-		["Things to hold", HAND_ITEMS.filter((r) => r[2] === null).sort(byName)],
-	];
-	for (const [label, rows] of groups) {
-		const g = document.createElement("optgroup");
-		g.label = label;
-		for (const [id] of rows) g.append(new Option(`${handItemName(id)} (#${id})`, id));
-		el.handItem.append(g);
+/* ---------- Hand item search box ----------
+ * A combobox: type part of a name or an ID ("rose", "#1000", "1000") and pick
+ * from the list with the mouse, or with the arrow keys and Enter.
+ * Escape or leaving the box keeps the item that was there before.
+ */
+const handList = $("#hand-list");
+/** Text shown in the box for an item ID. */
+const handLabel = (id) => (HAND_ITEM_BY_ID.has(id) ? `${handItemName(id)} (#${id})` : `Hand item #${id}`);
+/** Items sorted by name, drinkable ones marked. */
+const HAND_SORTED = [...HAND_ITEMS]
+	.map(([id, , use]) => ({ id, name: handItemName(id), drink: use !== null }))
+	.sort((a, b) => a.name.localeCompare(b.name));
+let handActive = -1;
+let handMatches = [];
+
+/** Items that match the typed text. Names that start with it come first. */
+function handFilter(text) {
+	const q = text.trim().toLowerCase().replace(/^#/, "");
+	if (!q) return HAND_SORTED;
+	const byId = /^\d+$/.test(q);
+	const starts = [], contains = [];
+	for (const it of HAND_SORTED) {
+		const n = it.name.toLowerCase();
+		if ((byId && String(it.id).startsWith(q)) || n.startsWith(q)) starts.push(it);
+		else if (!byId && n.includes(q)) contains.push(it);
 	}
+	// An exact ID goes to the top.
+	const exact = byId ? starts.findIndex((it) => String(it.id) === q) : -1;
+	if (exact > 0) starts.unshift(starts.splice(exact, 1)[0]);
+	return starts.concat(contains);
 }
+
+function handOpen(text) {
+	handMatches = handFilter(text);
+	handActive = handMatches.length ? 0 : -1;
+	handList.innerHTML = "";
+	if (!handMatches.length) {
+		const li = document.createElement("li");
+		li.className = "combo-empty";
+		li.textContent = "No hand item matches.";
+		handList.append(li);
+	}
+	handMatches.forEach((it, i) => {
+		const li = document.createElement("li");
+		li.id = `hand-opt-${it.id}`;
+		li.setAttribute("role", "option");
+		li.dataset.index = i;
+		const name = document.createElement("span");
+		name.textContent = it.name;
+		const meta = document.createElement("span");
+		meta.className = "combo-meta";
+		meta.textContent = `#${it.id}${it.drink ? " · drink" : ""}`;
+		li.append(name, meta);
+		handList.append(li);
+	});
+	handList.hidden = false;
+	el.handItem.setAttribute("aria-expanded", "true");
+	handMark();
+}
+
+function handClose() {
+	handList.hidden = true;
+	el.handItem.setAttribute("aria-expanded", "false");
+	el.handItem.removeAttribute("aria-activedescendant");
+}
+
+/** Mark the active option and keep it in view. */
+function handMark() {
+	handList.querySelectorAll("[role=option]").forEach((li) => {
+		const on = +li.dataset.index === handActive;
+		li.setAttribute("aria-selected", String(on));
+		if (on) {
+			el.handItem.setAttribute("aria-activedescendant", li.id);
+			li.scrollIntoView({ block: "nearest" });
+		}
+	});
+}
+
+function handPick(i) {
+	const it = handMatches[i];
+	if (!it) return;
+	clip().handItem = it.id;
+	el.handItem.value = handLabel(it.id);
+	handClose();
+	changed(true);
+}
+
+el.handItem.addEventListener("focus", () => {
+	el.handItem.select();
+	handOpen("");
+});
+el.handItem.addEventListener("input", () => handOpen(el.handItem.value));
+el.handItem.addEventListener("keydown", (e) => {
+	if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+		e.preventDefault();
+		if (handList.hidden) return handOpen(el.handItem.value);
+		const n = handMatches.length;
+		if (!n) return;
+		handActive = (handActive + (e.key === "ArrowDown" ? 1 : -1) + n) % n;
+		handMark();
+	} else if (e.key === "Enter") {
+		e.preventDefault();
+		if (!handList.hidden && handActive >= 0) handPick(handActive);
+	} else if (e.key === "Escape") {
+		el.handItem.value = handLabel(clip().handItem);
+		handClose();
+	}
+});
+el.handItem.addEventListener("blur", () => {
+	// Leaving without a pick keeps the item that was there before.
+	el.handItem.value = handLabel(clip().handItem);
+	handClose();
+});
+// A press anywhere outside the box closes the list. Some presses (for
+// example on a clip grip) do not move the focus, so blur alone is not enough.
+document.addEventListener("pointerdown", (e) => {
+	if (handList.hidden || e.target.closest(".combo")) return;
+	el.handItem.value = handLabel(clip().handItem);
+	handClose();
+});
+// pointerdown (not click) so the pick happens before the input loses focus.
+handList.addEventListener("pointerdown", (e) => {
+	const li = e.target.closest("[role=option]");
+	if (!li) return;
+	e.preventDefault();
+	handPick(+li.dataset.index);
+});
+
 for (const [id, name] of Object.entries(SIGNS)) {
 	el.sign.append(new Option(/^\d+$/.test(name) ? `Number ${name}` : name, id));
 }
@@ -319,11 +438,8 @@ function writeForm() {
 	}
 	el.signOn.checked = c.sign >= 0;
 	el.signOn.disabled = lay;
-	// An old saved number that is not an item ID gets its own menu entry.
-	if (![...el.handItem.options].some((o) => +o.value === c.handItem)) {
-		el.handItem.append(new Option(`Hand item #${c.handItem}`, c.handItem));
-	}
-	el.handItem.value = c.handItem;
+	// Do not overwrite the box while someone types in it.
+	if (document.activeElement !== el.handItem) el.handItem.value = handLabel(c.handItem);
 	el.handField.hidden = c.hand === "none" || lay;
 	el.sign.value = c.sign < 0 ? 11 : c.sign;
 	el.preset.value = state.preset || "";
@@ -367,10 +483,14 @@ function clipSummary(c) {
 function renderTimeline() {
 	el.timeline.innerHTML = "";
 	state.clips.forEach((c, i) => {
+		// A card is a list item with a select button and a drag grip.
+		const item = document.createElement("div");
+		item.className = "clip-item";
+		item.setAttribute("role", "listitem");
+		item.dataset.index = i;
 		const b = document.createElement("button");
 		b.type = "button";
 		b.className = "clip-card";
-		b.setAttribute("role", "listitem");
 		b.setAttribute("aria-current", String(i === state.selected));
 		b.innerHTML = `<b>Clip ${i + 1}</b><span></span><span class="hint">${c.frames} frames · faces ${DIR_NAMES[c.body]}${c.pose === "walk" && c.move ? " · moves" : ""}</span><i class="bar"></i>`;
 		b.querySelector("span").textContent = clipSummary(c);
@@ -378,7 +498,14 @@ function renderTimeline() {
 			state.selected = i;
 			changed(false);
 		});
-		el.timeline.append(b);
+		const grip = document.createElement("span");
+		grip.className = "clip-grip";
+		grip.title = "Drag to move this clip";
+		grip.setAttribute("aria-hidden", "true");
+		grip.innerHTML = `<svg class="icon" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></svg>`;
+		grip.addEventListener("pointerdown", (e) => startClipDrag(e, item, i));
+		item.append(b, grip);
+		el.timeline.append(item);
 	});
 	const add = document.createElement("button");
 	add.type = "button";
@@ -393,6 +520,76 @@ function renderTimeline() {
 		add.previousElementSibling?.scrollIntoView({ block: "nearest", inline: "nearest" });
 	});
 	el.timeline.append(add);
+}
+
+/* ---------- Drag to reorder clips ----------
+ * Drag a card by its grip. A line shows where the clip will go. Near the
+ * edges of the timeline, the timeline scrolls. The arrow buttons in the clip
+ * panel do the same with a keyboard.
+ */
+let clipDrag = null;
+
+/** Index the dragged clip goes to, from the pointer x position. */
+function clipDropIndex(x) {
+	const items = [...el.timeline.querySelectorAll(".clip-item:not(.dragging)")];
+	let to = 0;
+	for (const it of items) {
+		const r = it.getBoundingClientRect();
+		if (x > r.left + r.width / 2) to++;
+	}
+	return to;
+}
+
+function startClipDrag(e, item, from) {
+	if (e.button !== 0 || state.clips.length < 2) return;
+	e.preventDefault();
+	e.target.setPointerCapture?.(e.pointerId);
+	const r = item.getBoundingClientRect();
+	clipDrag = { item, from, to: from, startX: e.clientX, offsetX: e.clientX - r.left, raf: 0, x: e.clientX };
+	item.classList.add("dragging");
+	el.timeline.classList.add("is-dragging");
+	const move = (ev) => {
+		clipDrag.x = ev.clientX;
+		item.style.transform = `translateX(${ev.clientX - clipDrag.startX}px)`;
+		clipDrag.to = clipDropIndex(ev.clientX);
+		el.timeline.querySelectorAll(".clip-item").forEach((it) => it.classList.remove("drop-before", "drop-after"));
+		const rest = [...el.timeline.querySelectorAll(".clip-item:not(.dragging)")];
+		if (rest[clipDrag.to]) rest[clipDrag.to].classList.add("drop-before");
+		else rest[rest.length - 1]?.classList.add("drop-after");
+	};
+	// Scroll the timeline while the pointer is near one of its edges.
+	const autoScroll = () => {
+		if (!clipDrag) return;
+		const tr = el.timeline.getBoundingClientRect();
+		const edge = 40;
+		if (clipDrag.x < tr.left + edge) el.timeline.scrollLeft -= 8;
+		else if (clipDrag.x > tr.right - edge) el.timeline.scrollLeft += 8;
+		clipDrag.raf = requestAnimationFrame(autoScroll);
+	};
+	clipDrag.raf = requestAnimationFrame(autoScroll);
+	const end = () => {
+		window.removeEventListener("pointermove", move);
+		window.removeEventListener("pointerup", end);
+		window.removeEventListener("pointercancel", end);
+		cancelAnimationFrame(clipDrag.raf);
+		const { from: f, to } = clipDrag;
+		clipDrag = null;
+		el.timeline.classList.remove("is-dragging");
+		if (to !== f) moveClipTo(f, to);
+		else renderTimeline();
+	};
+	window.addEventListener("pointermove", move);
+	window.addEventListener("pointerup", end);
+	window.addEventListener("pointercancel", end);
+}
+
+/** Move a clip from one place to another. The selected clip stays selected. */
+function moveClipTo(from, to) {
+	const selected = state.clips[state.selected];
+	const [c] = state.clips.splice(from, 1);
+	state.clips.splice(to, 0, c);
+	state.selected = state.clips.indexOf(selected);
+	changed(true);
 }
 
 /** Clamp a number input to an integer range. */
@@ -422,7 +619,6 @@ function readForm(target) {
 	c.move = el.move.checked;
 	c.tileFrames = +el.tileFrames.value;
 	c.wave = el.wave.checked;
-	c.handItem = intIn(el.handItem.value, 0, 9999, c.handItem);
 	if (target?.name === "hand") {
 		// Carry and drink use the same hand, so only one can be on.
 		c.hand = target.checked ? target.value : "none";
@@ -434,6 +630,8 @@ function readForm(target) {
 }
 
 $(".side").addEventListener("input", (e) => {
+	// The hand item box changes the clip only when an item is picked.
+	if (e.target === el.handItem) return;
 	// Wait for the user to stop typing a name before new image requests.
 	readForm(e.target);
 	// A new avatar keeps the example. Only clip edits make the timeline your own.

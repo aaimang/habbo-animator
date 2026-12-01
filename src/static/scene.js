@@ -59,6 +59,12 @@ function cleanActor(a) {
 
 const scene = loadSceneState();
 const saveScene = () => localStorage.setItem(SCENE_STORE_KEY, JSON.stringify(scene));
+// An example link opens the example once. Save it and drop ?example= from the
+// address, so a reload keeps the user's edits instead of the example again.
+if (new URLSearchParams(location.search).has("example")) {
+	saveScene();
+	history.replaceState(null, "", location.pathname + location.hash);
+}
 
 /* ---------- DOM ---------- */
 const q = (sel) => document.querySelector(sel);
@@ -113,12 +119,16 @@ function renderActors() {
 		li.className = "actor-card";
 		li.innerHTML = `
 			<div class="actor-head">
-				<b class="actor-name"></b>
-				<span class="hint actor-meta"></span>
-				<button type="button" class="btn btn-icon btn-danger" data-act="remove" aria-label="Remove this avatar" title="Remove">
+				<span class="actor-num"></span>
+				<div class="field actor-name-field">
+					<label class="visually-hidden">Avatar name</label>
+					<input data-field="name" maxlength="40" autocomplete="off" spellcheck="false">
+				</div>
+				<button type="button" class="btn btn-icon btn-danger" data-act="remove" title="Remove">
 					<svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
 				</button>
 			</div>
+			<p class="hint actor-meta"></p>
 			<div class="field-row">
 				<div class="field">
 					<label>Look up by</label>
@@ -139,10 +149,16 @@ function renderActors() {
 				<label></label>
 				<input data-field="value" autocomplete="off" spellcheck="false">
 			</div>`;
-		li.querySelector(".actor-name").textContent = `${i + 1}. ${a.name}`;
+		li.querySelector(".actor-num").textContent = `${i + 1}.`;
+		const nameInput = li.querySelector("[data-field=name]");
+		nameInput.id = `actor-${i}-name`;
+		nameInput.previousElementSibling.htmlFor = nameInput.id;
+		nameInput.value = a.name;
+		nameInput.placeholder = `Avatar ${i + 1}`;
+		li.querySelector("[data-act=remove]").setAttribute("aria-label", `Remove ${a.name || `avatar ${i + 1}`}`);
 		li.querySelector(".actor-meta").textContent = `${actorFrames(a)} frames · ${a.clips.length} clips`;
 		const id = `actor-${i}`;
-		const labels = li.querySelectorAll("label");
+		const labels = li.querySelectorAll(".field-row label, .field-row + .field label");
 		const mode = li.querySelector("[data-field=mode]");
 		const value = li.querySelector("[data-field=value]");
 		mode.id = `${id}-mode`; labels[0].htmlFor = mode.id;
@@ -166,6 +182,13 @@ ui.actors.addEventListener("input", (e) => {
 	if (!li) return;
 	const a = scene.actors[+li.dataset.index];
 	const f = e.target.dataset.field;
+	if (f === "name") {
+		// A new name changes no frames: save it and update the remove button label only.
+		a.name = e.target.value.slice(0, 40);
+		li.querySelector("[data-act=remove]").setAttribute("aria-label", `Remove ${a.name || "this avatar"}`);
+		saveScene();
+		return;
+	}
 	if (f === "mode") {
 		a.mode = e.target.value;
 		a.value = "";
