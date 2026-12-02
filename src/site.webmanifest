@@ -1,14 +1,22 @@
 {
+  "id": "./",
   "name": "Habbo Animator",
   "short_name": "Animator",
-  "description": "Make animated GIFs of a Habbo avatar.",
+  "description": "Make animated GIFs of a Habbo avatar, or of a group scene with friends.",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#FDF0D5",
   "theme_color": "#669BBC",
+  "categories": ["entertainment", "graphics"],
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
     { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "Group scene", "short_name": "Group", "description": "Put many avatars in one GIF", "url": "scene.html", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Guide", "description": "Learn how to use the tool, with examples", "url": "guide.html", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
   ]
 }
