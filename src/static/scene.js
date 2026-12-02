@@ -119,6 +119,9 @@ function renderActors() {
 		li.className = "actor-card";
 		li.innerHTML = `
 			<div class="actor-head">
+				<button type="button" class="actor-grip" data-act="grip" data-tip="Drag up or down to change the order. Arrow keys work too">
+					<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></svg>
+				</button>
 				<span class="actor-num"></span>
 				<div class="field actor-name-field">
 					<label class="visually-hidden">Avatar name</label>
@@ -159,6 +162,7 @@ function renderActors() {
 		nameInput.value = a.name;
 		nameInput.placeholder = `Avatar ${i + 1}`;
 		li.querySelector("[data-act=remove]").setAttribute("aria-label", `Remove ${a.name || `avatar ${i + 1}`}`);
+		li.querySelector("[data-act=grip]").setAttribute("aria-label", `Move ${a.name || `avatar ${i + 1}`}, number ${i + 1} of ${scene.actors.length}. Use Arrow Up or Arrow Down`);
 		li.querySelector(".actor-meta").textContent = `${actorFrames(a)} frames · ${a.clips.length} clips`;
 		li.querySelector("[data-act=edit]").setAttribute("aria-label", `Edit actions of ${a.name || `avatar ${i + 1}`}`);
 		const id = `actor-${i}`;
@@ -212,6 +216,91 @@ ui.actors.addEventListener("input", (e) => {
 	scene.example = "";
 	sceneChanged(true, f === "value" ? 600 : 200, false);
 });
+/* ---------- Reorder the avatars ----------
+ * Drag a card by its grip. A red line shows where the avatar will go. Near
+ * the top or bottom of the window, the page scrolls. Arrow Up / Down on the
+ * grip do the same with a keyboard.
+ */
+/**
+ * Move avatar from -> to, and keep the wardrobe target on the same avatar.
+ * @param {number} from
+ * @param {number} to
+ */
+function moveActor(from, to) {
+	if (from === to || to < 0 || to >= scene.actors.length) return;
+	const [a] = scene.actors.splice(from, 1);
+	scene.actors.splice(to, 0, a);
+	const follow = (i) => (i === from ? to : i > from && i <= to ? i - 1 : i < from && i >= to ? i + 1 : i);
+	if (lastActor >= 0) lastActor = follow(lastActor);
+	if (markedActor >= 0) markedActor = follow(markedActor);
+	scene.example = "";
+	sceneChanged(true, 0, true);
+}
+
+/** Index the dragged card goes to, from the pointer y position. */
+function actorDropIndex(y) {
+	let to = 0;
+	for (const it of ui.actors.querySelectorAll(".actor-card:not(.dragging)")) {
+		const r = it.getBoundingClientRect();
+		if (y > r.top + r.height / 2) to++;
+	}
+	return to;
+}
+
+ui.actors.addEventListener("pointerdown", (e) => {
+	const grip = e.target.closest("[data-act=grip]");
+	if (!grip || e.button !== 0 || scene.actors.length < 2) return;
+	e.preventDefault();
+	grip.setPointerCapture?.(e.pointerId);
+	const item = grip.closest(".actor-card");
+	const from = +item.dataset.index;
+	const d = { to: from, startY: e.clientY, y: e.clientY, raf: 0 };
+	item.classList.add("dragging");
+	ui.actors.classList.add("is-dragging");
+	const move = (ev) => {
+		d.y = ev.clientY;
+		item.style.transform = `translateY(${ev.clientY - d.startY + (window.scrollY - d.scroll0)}px)`;
+		d.to = actorDropIndex(ev.clientY);
+		ui.actors.querySelectorAll(".actor-card").forEach((it) => it.classList.remove("drop-before", "drop-after"));
+		const rest = [...ui.actors.querySelectorAll(".actor-card:not(.dragging)")];
+		if (rest[d.to]) rest[d.to].classList.add("drop-before");
+		else rest[rest.length - 1]?.classList.add("drop-after");
+	};
+	d.scroll0 = window.scrollY;
+	// Scroll the page while the pointer is near the top or bottom of the window.
+	const autoScroll = () => {
+		const top = q(".topbar")?.getBoundingClientRect().bottom ?? 0;
+		if (d.y < top + 40) window.scrollBy(0, -10);
+		else if (d.y > window.innerHeight - 40) window.scrollBy(0, 10);
+		d.raf = requestAnimationFrame(autoScroll);
+	};
+	d.raf = requestAnimationFrame(autoScroll);
+	const end = (ev) => {
+		window.removeEventListener("pointermove", move);
+		window.removeEventListener("pointerup", end);
+		window.removeEventListener("pointercancel", end);
+		cancelAnimationFrame(d.raf);
+		ui.actors.classList.remove("is-dragging");
+		if (ev.type === "pointerup" && d.to !== from) moveActor(from, d.to);
+		else renderActors();
+	};
+	window.addEventListener("pointermove", move);
+	window.addEventListener("pointerup", end);
+	window.addEventListener("pointercancel", end);
+});
+
+ui.actors.addEventListener("keydown", (e) => {
+	const grip = e.target.closest("[data-act=grip]");
+	if (!grip || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+	e.preventDefault();
+	const from = +grip.closest(".actor-card").dataset.index;
+	const to = from + (e.key === "ArrowUp" ? -1 : 1);
+	if (to < 0 || to >= scene.actors.length) return;
+	moveActor(from, to);
+	// The cards were built again: keep the focus on the moved avatar's grip.
+	ui.actors.querySelector(`.actor-card[data-index="${to}"] [data-act=grip]`)?.focus();
+});
+
 /* ---------- Wardrobe (static/wardrobe.js) ----------
  * The wardrobe uses the avatar that the user touched last. With no such
  * avatar it asks which one.
