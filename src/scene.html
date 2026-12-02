@@ -110,7 +110,18 @@
 		</section>
 
 		<!-- Scene and actors -->
-		<section class="panel scene-panel" aria-labelledby="h-scene">
+		<!-- Actions of one avatar: shown in place of the scene panel while editing. -->
+		<section class="panel scene-panel actor-editor" id="actor-editor" aria-labelledby="h-actor-editor" hidden>
+			<div class="actor-editor-head">
+				<h2 id="h-actor-editor">Actions</h2>
+				<button type="button" class="btn btn-primary" id="actor-editor-done">Done</button>
+			</div>
+			<p class="hint" id="actor-editor-info"></p>
+			<div class="timeline" id="actor-timeline" role="list" aria-label="Clips of this avatar"></div>
+			<div class="clip-form" id="actor-clip-form"></div>
+		</section>
+
+		<section class="panel scene-panel" id="scene-panel" aria-labelledby="h-scene">
 			<div class="time-head">
 				<h2 id="h-scene">Scene</h2>
 				<div class="field field-inline">
@@ -191,6 +202,7 @@
 	<script src="lib/hand-items.js"></script>
 	<script src="lib/clip-renderer.js"></script>
 	<script src="lib/clip-helpers.js"></script>
+	<script src="lib/clip-editor.js"></script>
 	<script src="lib/scene-renderer.js"></script>
 	<script src="lib/scene-examples.js"></script>
 	<script src="static/scene.js"></script>
