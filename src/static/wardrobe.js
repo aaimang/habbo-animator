@@ -208,17 +208,19 @@
 		const bar = document.querySelector(".topbar");
 		const edge = parseFloat(getComputedStyle(root).getPropertyValue("--wardrobe-edge")) || 16;
 		const min = (bar ? bar.getBoundingClientRect().height : 0) + edge;
-		const max = Math.max(min, window.innerHeight - edge - ui.toggle.offsetHeight);
-		return { min, max, edge };
+		// The home bar of a phone (CSS sets scroll-margin-bottom to its height).
+		const safe = parseFloat(getComputedStyle(root).scrollMarginBottom) || 0;
+		const max = Math.max(min, window.innerHeight - edge - safe - ui.toggle.offsetHeight);
+		return { min, max, edge, safe };
 	}
 
 	/** Put the button at the saved spot, and open the panel to the side with more room. */
 	function place() {
-		const { min, max, edge } = range();
+		const { min, max, edge, safe } = range();
 		const top = Math.round(min + spot.y * (max - min));
 		const h = ui.toggle.offsetHeight;
 		const gap = parseFloat(getComputedStyle(root).rowGap) || 12;
-		const below = window.innerHeight - edge - (top + h) - gap;
+		const below = window.innerHeight - edge - safe - (top + h) - gap;
 		const above = top - gap - (min - edge) - edge;
 		opensDown = below > above;
 		root.classList.toggle("at-left", spot.side === "left");
