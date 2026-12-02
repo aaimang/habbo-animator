@@ -484,6 +484,19 @@ el.preset.addEventListener("change", () => {
 	changed(true, 150, true);
 	editor.render();
 });
+/* ---------- Wardrobe (static/wardrobe.js) ---------- */
+window.WARDROBE_HOST = {
+	targets: () => ["Your avatar"],
+	active: () => 0,
+	source: () => avatarSource(),
+	apply(_i, figure) {
+		state.avatar.mode = "figure";
+		state.avatar.value = figure;
+		// A new look keeps the example, as typing a new figure code does.
+		changed(true, 0, true);
+	},
+};
+
 /* ---------- Preview ---------- */
 /** @type {{ frames: PlannedFrame[], imgs: HTMLImageElement[], box: ReturnType<typeof stageBox> } | null} */
 let built = null;
@@ -535,6 +548,8 @@ async function rebuildFrames() {
 		});
 		if (token !== buildToken) return;
 		built = { frames, imgs, box: stageBox(frames, imgs) };
+		// The images loaded, so a Habbo name exists: the wardrobe may save its look.
+		document.dispatchEvent(new Event("wardrobe:loaded"));
 		cur = Math.min(cur, frames.length - 1);
 		el.scrub.max = frames.length - 1;
 		resizeCanvas();
