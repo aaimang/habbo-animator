@@ -987,3 +987,14 @@ legend { padding: 0; margin-bottom: var(--space-2); }
 @media (prefers-reduced-motion: reduce) {
 	.actor-card.is-look-flash, .look.is-flash { animation: none; }
 }
+
+/* Avatar card hover: lift a little, in the same style as the buttons. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+	.actor-card { transition: transform 140ms ease-out, box-shadow 140ms ease-out; }
+	.actor-list:not(.is-dragging) .actor-card:hover {
+		transform: translate(-2px, -2px);
+		box-shadow: var(--shadow-sm);
+	}
+	/* The dragged card follows the pointer at once, with no easing. */
+	.actor-card.dragging { transition: none; }
+}
