@@ -575,6 +575,8 @@ function resizeCanvas() {
 	const box = outBox();
 	el.canvas.width = box.width * state.zoom;
 	el.canvas.height = box.height * state.zoom;
+	// Lets the CSS draw a light edge, so the square is visible on the checker.
+	el.stage.dataset.shape = state.shape;
 	el.stage.style.background = state.bg || "";
 	updateInfo();
 	draw();
