@@ -98,6 +98,20 @@ const PRESETS = {
 			walk(6, 8),
 		],
 	},
+	"countdown-10": {
+		label: "Countdown from 10",
+		note: "Walks from left to right, turns to face you, then counts down from 10 to 0 with one sign per second and cheers.",
+		clips: [
+			// Direction 1 moves straight to the right on the screen.
+			walk(1, 12, { gesture: "sml" }),
+			stand(3, 2),
+			// 8 frames = 1 second at 8 fps.
+			...[10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map((n) => stand(3, 8, { sign: n, gesture: n <= 3 ? "srp" : "spk" })),
+			stand(3, 8, { sign: 0, gesture: "sml" }),
+			stand(3, 8, { wave: true, gesture: "sml" }),
+			stand(3, 6, { sign: 15, gesture: "sml" }),
+		],
+	},
 	"referee": {
 		label: "Referee",
 		note: "Runs in, gives a yellow card, then a red card with an angry face, and runs back.",
