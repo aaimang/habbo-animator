@@ -51,11 +51,11 @@
 			<span class="brand-title"><span class="brand-word">Habbo</span> <span class="brand-tag">Animator</span></span>
 		</div>
 		<nav class="pagenav" aria-label="Pages">
-			<a href="./" aria-current="page"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>One avatar</span></a>
-			<a href="scene.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20a6 6 0 0 1 12 0M14 20a4.5 4.5 0 0 1 8 0"/></svg><span>Group scene</span></a>
-			<a href="guide.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7M8 11h5"/></svg><span>Guide</span></a>
+			<a href="./" aria-current="page" data-tip="Make a GIF of one avatar"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>One avatar</span></a>
+			<a href="scene.html" data-tip="Put many avatars in one GIF"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20a6 6 0 0 1 12 0M14 20a4.5 4.5 0 0 1 8 0"/></svg><span>Group scene</span></a>
+			<a href="guide.html" data-tip="Learn how to use the tool, with examples"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7M8 11h5"/></svg><span>Guide</span></a>
 		</nav>
-		<button type="button" class="btn btn-primary" id="btn-gif">
+		<button type="button" class="btn btn-primary" id="btn-gif" data-tip="Make the GIF and save it to your device">
 			<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/></svg>
 			<span><span class="long">Download </span>GIF</span>
 		</button>
@@ -94,8 +94,8 @@
 			</div>
 			<fieldset class="segmented">
 				<legend>Look up by</legend>
-				<label><input type="radio" name="mode" value="user" checked> Habbo name</label>
-				<label><input type="radio" name="mode" value="figure"> Figure code</label>
+				<label data-tip="Get the look of a real Habbo by name"><input type="radio" name="mode" value="user" checked> Habbo name</label>
+				<label data-tip="Use a figure code (the text that describes a look)"><input type="radio" name="mode" value="figure"> Figure code</label>
 			</fieldset>
 			<div class="field">
 				<label for="avatar-value" id="avatar-value-label">Habbo name</label>
@@ -114,7 +114,7 @@
 			</div>
 			<p class="status" id="status" role="status">Loading…</p>
 			<div class="player">
-				<button type="button" class="btn" id="btn-play" aria-pressed="true">
+				<button type="button" class="btn" id="btn-play" aria-pressed="true" data-tip="Pause or play the preview">
 					<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M8 5v14M16 5v14"/><path class="i-play" d="m7 4 13 8-13 8z"/></svg>
 					<span>Pause</span>
 				</button>
@@ -155,7 +155,7 @@
 			<div class="result" id="result" hidden>
 				<h3>Your GIF</h3>
 				<img id="result-img" alt="The GIF you made">
-				<p><a class="btn" id="result-link" download>Save again</a> <span id="result-info" class="hint"></span></p>
+				<p><a class="btn" id="result-link" download data-tip="Save this GIF again">Save again</a> <span id="result-info" class="hint"></span></p>
 			</div>
 		</section>
 
@@ -215,6 +215,7 @@
 	<script src="lib/clip-helpers.js"></script>
 	<script src="lib/clip-editor.js"></script>
 	<script src="static/app.js"></script>
+	<script src="static/ui.js"></script>
 </body>
 
 </html>

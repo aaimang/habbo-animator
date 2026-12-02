@@ -52,4 +52,11 @@ const CUP = 8; // Regular coffee
 const PINK_DRINK = 25; // Love potion
 const PRESENT = 1026;
 const COLA = 19; // Habbo Cola
+const ICE_CREAM = 4; // Vanilla ice-cream
+const ENERGY_DRINK = 102;
+const DUMBBELL = 108;
+const TROPHY = 74; // Toasting Goblet
+const ROSE = 1000;
+const RED_BOOK = 1003;
+const PHONE = 1096; // Mobile phone
 
