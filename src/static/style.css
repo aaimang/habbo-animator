@@ -496,6 +496,31 @@ legend { padding: 0; margin-bottom: var(--space-2); }
 	display: flex; flex-direction: column; gap: var(--space-2);
 }
 .actor-head { display: flex; align-items: center; gap: var(--space-2); }
+/* Grip: drag a card up or down to change the order of the avatars. */
+.actor-grip {
+	flex: none;
+	width: 32px; height: var(--tap); padding: 0;
+	display: grid; place-items: center;
+	border: 0; border-radius: var(--radius-sm); background: none;
+	color: var(--c-ink);
+	cursor: grab;
+	touch-action: none; /* a drag on the grip moves the card, not the page */
+}
+.actor-grip .icon { fill: currentColor; stroke: none; }
+.actor-grip:hover { background: var(--c-white); }
+.actor-grip:focus-visible { outline: 3px solid var(--c-red); outline-offset: 2px; }
+.actor-list.is-dragging, .actor-list.is-dragging .actor-grip { cursor: grabbing; }
+.actor-list.is-dragging { user-select: none; }
+.actor-card.dragging { z-index: 5; opacity: 0.92; box-shadow: var(--shadow); }
+.actor-card.drop-before::before, .actor-card.drop-after::before {
+	content: "";
+	position: absolute; left: 0; right: 0;
+	height: 4px;
+	background: var(--c-red);
+	border-radius: 2px;
+}
+.actor-card.drop-before::before { top: -10px; }
+.actor-card.drop-after::before { bottom: -10px; }
 .actor-head .actor-name { font-weight: 900; text-transform: uppercase; }
 .actor-head .actor-meta { flex: 1; }
 .tile-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
