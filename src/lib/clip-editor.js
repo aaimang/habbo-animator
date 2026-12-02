@@ -82,6 +82,13 @@ function handFilter(text) {
 	return starts.concat(contains);
 }
 
+/** Text under "Travel across the floor": what on and off do for the pose. */
+const MOVE_HINTS = {
+	walk: "On: walks to a new place, 1 tile per step. Off: walks on the same spot.",
+	lay: "On: rolls across the floor. Off: lies still on the same spot.",
+	still: "Stand and Sit always stay on the same spot.",
+};
+
 const ICON = {
 	left: '<svg class="icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>',
 	right: '<svg class="icon" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>',
@@ -111,22 +118,23 @@ function clipFormHtml(p) {
 	<fieldset class="chips">
 		<legend>Pose</legend>
 		<label class="chip" data-tip="Stand still"><input type="radio" name="${p}-pose" value="stand"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M12 7v7m0 0-3 7m3-7 3 7M8 11h8"/></svg>Stand</label>
-		<label class="chip" data-tip="Walk. Turn on Move to go across the stage"><input type="radio" name="${p}-pose" value="walk"><svg class="icon" viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="m9 21 3-7 3 3v4M7 11l4-4 4 3 3 1"/></svg>Walk</label>
+		<label class="chip" data-tip="Walk. Turn on Travel across the floor to change place"><input type="radio" name="${p}-pose" value="walk"><svg class="icon" viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="m9 21 3-7 3 3v4M7 11l4-4 4 3 3 1"/></svg>Walk</label>
 		<label class="chip" data-tip="Sit on the floor"><input type="radio" name="${p}-pose" value="sit"><svg class="icon" viewBox="0 0 24 24"><circle cx="9" cy="5" r="2"/><path d="M9 7v7h7v6M5 20v-6"/></svg>Sit</label>
-		<label class="chip" data-tip="Lie on the floor. Turn on Move to roll"><input type="radio" name="${p}-pose" value="lay"><svg class="icon" viewBox="0 0 24 24"><circle cx="5" cy="13" r="2"/><path d="M8 14h13M3 18h18"/></svg>Lay</label>
+		<label class="chip" data-tip="Lie on the floor. Turn on Travel across the floor to roll"><input type="radio" name="${p}-pose" value="lay"><svg class="icon" viewBox="0 0 24 24"><circle cx="5" cy="13" r="2"/><path d="M8 14h13M3 18h18"/></svg>Lay</label>
 	</fieldset>
 
 	<div class="move-row" data-r="moveRow">
-		<label class="switch" data-tip="Move the avatar one tile for each step of the walk"><input type="checkbox" data-r="move"> Move across the stage (walk, or roll when lying)</label>
+		<label class="switch" data-tip="On: the avatar changes place on the floor. Off: it stays on the same spot"><input type="checkbox" data-r="move" aria-describedby="${p}-move-hint"> Travel across the floor</label>
 		<div class="field field-inline">
 			<label for="${p}-tile-frames">Speed</label>
-			<select id="${p}-tile-frames" data-r="tileFrames">
+			<select id="${p}-tile-frames" data-r="tileFrames" data-tip="How fast the avatar travels. Normal crosses 1 tile in 4 frames">
 				<option value="2">Fast</option>
 				<option value="4">Normal</option>
 				<option value="6">Slow</option>
 				<option value="8">Very slow</option>
 			</select>
 		</div>
+		<p class="hint move-hint" id="${p}-move-hint" data-r="moveHint"></p>
 	</div>
 
 	<fieldset class="chips">
@@ -325,8 +333,11 @@ class ClipEditor {
 		r.tileFrames.value = String(c.tileFrames);
 		// Walk and Lay can move. A moving Lay is a roll on the floor.
 		const canMove = c.pose === "walk" || c.pose === "lay";
-		r.move.disabled = r.tileFrames.disabled = !canMove;
+		r.move.disabled = !canMove;
+		// Speed changes only how fast the avatar travels, so it needs the switch on.
+		r.tileFrames.disabled = !canMove || !c.move;
 		r.moveRow.setAttribute("aria-disabled", String(!canMove));
+		r.moveHint.textContent = MOVE_HINTS[canMove ? c.pose : "still"];
 
 		const lay = c.pose === "lay";
 		r.layNote.hidden = !lay;
