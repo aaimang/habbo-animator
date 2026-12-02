@@ -336,11 +336,18 @@ legend { padding: 0; margin-bottom: var(--space-2); }
 	padding: var(--space-4);
 	background: repeating-conic-gradient(var(--c-cream) 0 25%, var(--c-white) 0 50%) 0 0 / 20px 20px;
 }
+/* The preview may shrink to fit the screen; the GIF file keeps its full size.
+   A square canvas is tall, so it needs a height limit too. 368 px is the
+   inside of the 400 px stage, so the panel keeps the same height. */
 .stage canvas {
-	max-width: 100%;
+	width: auto;
 	height: auto;
+	max-width: 100%;
+	max-height: min(50vh, 368px);
 	image-rendering: pixelated;
 }
+/* Group scenes are wide: keep the old width-only limit, so the preview stays big. */
+.layout-scene .stage canvas { max-height: none; }
 @media (min-width: 900px) { .stage { min-height: 400px; } }
 .status {
 	margin: 0;
