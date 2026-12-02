@@ -5,7 +5,7 @@
 ## Pages
 
 - [One avatar](https://aaimang.github.io/habbo-animator/): pick an avatar, set clips, preview and download the GIF.
-- [Group scene](https://aaimang.github.io/habbo-animator/scene.html): put many avatars on one isometric floor and save one GIF. 14 example scenes, for example a police chase, an award show, a zombie, a train and a birthday.
+- [Group scene](https://aaimang.github.io/habbo-animator/scene.html): put many avatars on one isometric floor and save one GIF. 16 example scenes, for example a welcome party, a farewell, a police chase, an award show, a zombie, a train and a birthday.
 - [Guide](https://aaimang.github.io/habbo-animator/guide.html): step-by-step help for new users, with examples that open in one click.
 - [Disclaimer](https://aaimang.github.io/habbo-animator/disclaimer.html): draft disclaimer and notes about Habbo images.
 

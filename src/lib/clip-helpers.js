@@ -50,4 +50,6 @@ const SIGNS = {
 /** Habbo hand item IDs used by the examples (names from lib/hand-items.js). */
 const CUP = 8; // Regular coffee
 const PINK_DRINK = 25; // Love potion
+const PRESENT = 1026;
+const COLA = 19; // Habbo Cola
 

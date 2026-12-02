@@ -2,8 +2,10 @@
  * Example group scenes for the Group scene page.
  *
  * Tiles: x grows down-right (direction 2), y grows down-left (direction 4).
- * All scenes are 48 or 50 frames at 8 fps. Every actor ends where it starts,
- * so each GIF loops with no jump. Needs lib/clip-helpers.js first.
+ * All scenes are 48 or 50 frames at 8 fps. In most scenes every actor ends
+ * where it starts, so the GIF loops with no jump. Welcome party and Farewell
+ * are the exceptions: a guest arrives or a friend leaves, and the GIF starts
+ * again. Needs lib/clip-helpers.js first.
  */
 
 /** Figure codes checked in the imager. Names say how the avatar looks. */
@@ -117,6 +119,98 @@ const SCENES = {
 					stand(6, 6, { gesture: "spk" }),
 					stand(6, 1), blink("stand", 6),
 					walk(2, 8),
+				],
+			},
+		],
+	},
+	"welcome-party": {
+		label: "Welcome party",
+		note: "A guest walks in. The host says welcome and waves, friends cheer with a heart sign and a balloon, and the host gives the guest a drink. The GIF starts again from the arrival.",
+		actors: [
+			{
+				name: "Host", mode: "figure", value: FIGURES.whiteTeeBlackPants, tile: [1, 1],
+				clips: [
+					stand(2, 6, { gesture: "sml" }), blink("stand", 2), stand(2, 5, { gesture: "sml" }),
+					stand(2, 2),
+					stand(2, 10, { wave: true, gesture: "spk" }),
+					stand(2, 2, { hand: "carry", handItem: COLA, gesture: "sml" }),
+					stand(2, 10, { gesture: "sml" }),
+					blink("stand", 2),
+					stand(2, 11, { wave: true, gesture: "sml" }),
+				],
+			},
+			{
+				name: "Guest", mode: "figure", value: FIGURES.redDress, tile: [6, 1],
+				clips: [
+					walk(6, 12, { gesture: "sml" }),
+					stand(6, 2, { gesture: "sml" }),
+					stand(6, 10, { wave: true, gesture: "sml" }),
+					stand(6, 2, { gesture: "srp" }),
+					stand(6, 10, { hand: "carry", handItem: COLA, gesture: "sml" }),
+					stand(6, 6, { hand: "drink", handItem: COLA }),
+					stand(6, 6, { hand: "carry", handItem: COLA, gesture: "spk" }),
+				],
+			},
+			{
+				// Body 2, not 1: in direction 1 a sign shows only its edge.
+				name: "Heart friend", mode: "figure", value: FIGURES.blueTop, tile: [0, 2],
+				clips: [
+					stand(2, 14, { gesture: "sml" }),
+					stand(2, 10, { sign: 11, gesture: "sml" }),
+					stand(2, 10, { wave: true, gesture: "sml" }),
+					blink("stand", 2),
+					stand(2, 13, { gesture: "sml" }),
+				],
+			},
+			{
+				name: "Balloon friend", mode: "figure", value: FIGURES.blondHair, tile: [4, -1],
+				clips: [
+					stand(4, 14, { hand: "carry", handItem: ITEM.orangeBalloon }),
+					stand(4, 12, { hand: "carry", handItem: ITEM.orangeBalloon, gesture: "spk" }),
+					stand(4, 10, { sign: 15, gesture: "sml" }),
+					blink("stand", 4),
+					stand(4, 11, { hand: "carry", handItem: ITEM.orangeBalloon, gesture: "sml" }),
+				],
+			},
+		],
+	},
+	"farewell": {
+		label: "Farewell",
+		note: "One friend says it is time to go. Everyone waves goodbye with sad faces, the friend walks away waving, and the others show a heart. The GIF starts again from the goodbye.",
+		actors: [
+			{
+				name: "Leaving friend", mode: "figure", value: FIGURES.blondHair, tile: [2, 1],
+				clips: [
+					stand(6, 6, { gesture: "sad" }),
+					stand(6, 8, { gesture: "spk" }),
+					stand(6, 8, { wave: true, gesture: "sad" }),
+					stand(2, 2, { gesture: "sad" }),
+					walk(2, 12, { wave: true, headTurn: 1, gesture: "sad" }),
+					stand(3, 6, { wave: true, gesture: "sml" }),
+					stand(3, 6, { gesture: "sml" }),
+				],
+			},
+			{
+				name: "Friend 1", mode: "figure", value: FIGURES.orangeTop, tile: [0, 1],
+				clips: [
+					stand(2, 6, { gesture: "sad" }),
+					stand(2, 8, { gesture: "sad" }),
+					stand(2, 8, { wave: true, gesture: "sad" }),
+					stand(2, 14, { wave: true, gesture: "sad" }),
+					stand(2, 6, { sign: 11, gesture: "sml" }),
+					blink("stand", 2),
+					stand(2, 5, { gesture: "sml" }),
+				],
+			},
+			{
+				name: "Friend 2", mode: "figure", value: FIGURES.redShirt, tile: [1, 3],
+				clips: [
+					stand(0, 6, { gesture: "sml" }),
+					stand(0, 8, { gesture: "srp" }),
+					stand(0, 8, { gesture: "sad" }),
+					stand(0, 14, { wave: true, gesture: "sad" }),
+					stand(0, 6, { sign: 15, gesture: "sml" }),
+					stand(0, 6, { gesture: "sad" }),
 				],
 			},
 		],
