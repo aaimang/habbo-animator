@@ -13,7 +13,8 @@ const DEFAULT_FIGURE = "hr-893-61.hd-180-1.ch-215-96.lg-280-93.sh-290-101.ha-101
 
 /**
  * Example timelines for the "Example" menu.
- * Each example walks back to where it started, so the GIF loops with no jump.
+ * Most examples walk back to where they started, so the GIF loops with no jump.
+ * Farewell is the exception: it ends far away, and the GIF starts again.
  */
 const PRESETS = {
 	"hello": {
@@ -28,6 +29,34 @@ const PRESETS = {
 			stand(3, 3, { gesture: "sml" }),
 			stand(6, 1),
 			walk(6, 12),
+		],
+	},
+	"welcome": {
+		label: "Welcome",
+		note: "Stands at the door, says welcome and waves, shows a heart sign, then offers you a present.",
+		clips: [
+			stand(3, 4, { gesture: "sml" }),
+			stand(3, 10, { wave: true, gesture: "spk" }),
+			blink("stand", 3),
+			stand(3, 10, { sign: 11, gesture: "sml" }),
+			stand(3, 8, { hand: "carry", handItem: PRESENT, gesture: "sml" }),
+			blink("stand", 3, { hand: "carry", handItem: PRESENT }),
+			stand(3, 7, { wave: true, gesture: "sml" }),
+		],
+	},
+	"farewell": {
+		label: "Farewell",
+		note: "Says goodbye with a sad face and a wave, then walks away and waves to you one last time. The GIF starts again from the goodbye.",
+		clips: [
+			stand(3, 4, { gesture: "sad" }),
+			stand(3, 10, { wave: true, gesture: "spk" }),
+			blink("stand", 3),
+			stand(3, 6, { wave: true, gesture: "sad" }),
+			stand(2, 2, { gesture: "sad" }),
+			walk(2, 12, { wave: true, headTurn: 1, gesture: "sad" }),
+			stand(3, 8, { wave: true, gesture: "sml" }),
+			blink("stand", 3),
+			stand(3, 5, { gesture: "sml" }),
 		],
 	},
 	"coffee": {
