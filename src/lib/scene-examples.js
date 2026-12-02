@@ -2,10 +2,11 @@
  * Example group scenes for the Group scene page.
  *
  * Tiles: x grows down-right (direction 2), y grows down-left (direction 4).
- * All scenes are 48 or 50 frames at 8 fps. In most scenes every actor ends
- * where it starts, so the GIF loops with no jump. Welcome party and Farewell
- * are the exceptions: a guest arrives or a friend leaves, and the GIF starts
- * again. Needs lib/clip-helpers.js first.
+ * Scenes are 48 to 64 frames at 8 fps. In most scenes every actor ends
+ * where it starts, so the GIF loops with no jump. Some scenes tell a story
+ * that ends in another place (Welcome party, Farewell, Running race,
+ * Football tackle, the agency scenes), and the GIF starts again.
+ * Needs lib/clip-helpers.js first.
  */
 
 /** Figure codes checked in the imager. Names say how the avatar looks. */
@@ -43,6 +44,8 @@ const ITEM = {
 	rodBoot: 1091, // Fishing pole - caught boot
 	dumbbell: 108,
 	energyDrink: 102,
+	football: 1101,
+	notebook: 1087, // Note Book
 };
 
 /** A run around a 6 x 6 tile square: 12 frames per side at 2 frames per tile. */
@@ -629,6 +632,260 @@ const SCENES = {
 					// Body 4 shows the sign face on. Direction 5 shows only its edge.
 					...[1, 2, 3, 4, 5].map((n) => stand(4, 8, { sign: n, gesture: "spk", headTurn: 1 })),
 					stand(4, 8, { sign: 15, gesture: "sml", headTurn: 1 }),
+				],
+			},
+		],
+	},
+	"race": {
+		label: "Running race",
+		note: "The starter counts 3, 2, 1 and shouts. Three runners race to the finish. The judge shows 1 for the winner and gives the trophy. The time keeper checks the phone and shows the time (9). The last runner sits down, tired.",
+		actors: [
+			{
+				name: "Starter", mode: "figure", value: FIGURES.whiteShirt, tile: [0, -1],
+				clips: [
+					stand(4, 4, { sign: 3, gesture: "spk" }),
+					stand(4, 4, { sign: 2, gesture: "spk" }),
+					stand(4, 4, { sign: 1, gesture: "spk" }),
+					stand(4, 4, { sign: 13, gesture: "agr" }),
+					stand(2, 20, { gesture: "sml" }),
+					blink("stand", 2),
+					stand(2, 19, { gesture: "sml" }),
+				],
+			},
+			{
+				name: "Winner", mode: "figure", value: FIGURES.redShirt, tile: [0, 0],
+				clips: [
+					stand(2, 12, { gesture: "agr" }),
+					run(2, 12, { gesture: "agr" }),
+					stand(2, 4, { gesture: "sml" }),
+					stand(3, 8, { wave: true, gesture: "sml" }),
+					stand(3, 10, { hand: "carry", handItem: ITEM.trophy, wave: true, gesture: "sml" }),
+					stand(3, 10, { hand: "carry", handItem: ITEM.trophy, gesture: "spk" }),
+				],
+			},
+			{
+				name: "Runner 2", mode: "figure", value: FIGURES.orangeTop, tile: [0, 2],
+				clips: [
+					stand(2, 12, { gesture: "agr" }),
+					run(2, 18, { tileFrames: 3, gesture: "agr" }),
+					stand(2, 6, { gesture: "sad" }),
+					stand(3, 10, { wave: true, gesture: "sml" }),
+					blink("stand", 3),
+					stand(3, 9, { gesture: "sml" }),
+				],
+			},
+			{
+				name: "Runner 3", mode: "figure", value: FIGURES.blueTop, tile: [0, 4],
+				clips: [
+					stand(2, 12, { gesture: "agr" }),
+					walk(2, 24, { gesture: "sad" }),
+					sit(2, 10, { gesture: "sad" }),
+					blink("sit", 2),
+					sit(2, 9, { gesture: "sad" }),
+				],
+			},
+			{
+				name: "Judge", mode: "figure", value: FIGURES.whiteTeeBlackPants, tile: [7, -1],
+				clips: [
+					stand(4, 12, { hand: "carry", handItem: ITEM.trophy, headTurn: 1 }),
+					blink("stand", 4, { hand: "carry", handItem: ITEM.trophy, headTurn: 1 }),
+					stand(4, 11, { hand: "carry", handItem: ITEM.trophy, gesture: "srp", headTurn: 1 }),
+					stand(4, 4, { sign: 1, gesture: "spk" }),
+					stand(4, 8, { hand: "carry", handItem: ITEM.trophy, gesture: "spk", headTurn: 1 }),
+					stand(4, 10, { wave: true, gesture: "sml" }),
+					stand(4, 10, { gesture: "sml" }),
+				],
+			},
+			{
+				// The phone stands in for a stopwatch: Habbo has no stopwatch hand item.
+				name: "Time keeper", mode: "figure", value: FIGURES.blueCapWoman, tile: [9, 3],
+				clips: [
+					stand(4, 22, { hand: "carry", handItem: ITEM.phone }),
+					stand(4, 2, { hand: "carry", handItem: ITEM.phone, gesture: "srp" }),
+					stand(4, 6, { hand: "carry", handItem: ITEM.phone, gesture: "spk" }),
+					stand(4, 16, { sign: 9, gesture: "sml" }),
+					stand(4, 10, { hand: "carry", handItem: ITEM.phone, gesture: "sml" }),
+				],
+			},
+		],
+	},
+	"football-tackle": {
+		label: "Football tackle",
+		note: "A player runs with the football. A defender runs in, slides on the grass and takes the ball. The player falls and gets angry. The referee blows the whistle (!) and shows a yellow card.",
+		actors: [
+			{
+				name: "Attacker", mode: "figure", value: FIGURES.redShirt, tile: [0, 1],
+				clips: [
+					run(2, 8, { hand: "carry", handItem: ITEM.football, gesture: "sml" }),
+					stand(2, 4, { hand: "carry", handItem: ITEM.football, gesture: "srp" }),
+					lie(2, 12, { gesture: "sad" }),
+					sit(2, 6, { gesture: "sad" }),
+					stand(2, 10, { gesture: "agr" }),
+					stand(2, 8, { gesture: "spk" }),
+				],
+			},
+			{
+				name: "Defender", mode: "figure", value: FIGURES.whiteShirt, tile: [8, 1],
+				clips: [
+					stand(6, 4, { gesture: "agr" }),
+					run(6, 4, { gesture: "agr" }),
+					// The slide: a Lay clip that moves, with the same face each frame.
+					...roll(6, 4, ["agr"]),
+					lie(6, 2, { gesture: "sml" }),
+					stand(2, 2, { hand: "carry", handItem: ITEM.football, gesture: "sml" }),
+					run(2, 8, { hand: "carry", handItem: ITEM.football, gesture: "sml" }),
+					// Direction 5 looks back at the play and still shows the face.
+					stand(5, 8, { hand: "carry", handItem: ITEM.football, gesture: "sml" }),
+					stand(5, 8, { hand: "carry", handItem: ITEM.football, gesture: "srp" }),
+					stand(5, 8, { hand: "carry", handItem: ITEM.football, gesture: "sad" }),
+				],
+			},
+			{
+				name: "Referee", mode: "figure", value: FIGURES.whiteTeeBlackPants, tile: [5, -1],
+				clips: [
+					stand(4, 10),
+					blink("stand", 4),
+					stand(4, 9, { gesture: "srp" }),
+					stand(4, 4, { sign: 13, gesture: "agr" }),
+					stand(4, 16, { sign: 17, gesture: "agr" }),
+					stand(4, 8, { gesture: "spk" }),
+				],
+			},
+		],
+	},
+	"agency-security": {
+		label: "Agency: security",
+		note: "Two security guards watch the agency door. The first visitor stops and gives a name, the guard checks the list, and the visitor walks in. The second visitor gets a red card and walks away sad.",
+		actors: [
+			{
+				name: "Guard (list)", mode: "figure", value: FIGURES.blueCapWoman, tile: [5, -1],
+				clips: [
+					stand(4, 12, { headTurn: 1 }),
+					stand(4, 4, { sign: 13, gesture: "agr" }),
+					stand(4, 12, { hand: "carry", handItem: ITEM.clipboard, gesture: "spk", headTurn: 1 }),
+					stand(4, 4, { gesture: "sml", headTurn: 1 }),
+					stand(4, 16, { hand: "carry", handItem: ITEM.clipboard, headTurn: 1 }),
+					stand(4, 6, { hand: "carry", handItem: ITEM.clipboard, gesture: "agr", headTurn: 1 }),
+					stand(4, 10, { hand: "carry", handItem: ITEM.clipboard, headTurn: 1 }),
+				],
+			},
+			{
+				name: "Guard (door)", mode: "figure", value: FIGURES.blueCap, tile: [5, 1],
+				clips: [
+					stand(3, 16),
+					blink("stand", 3),
+					stand(3, 15),
+					stand(3, 12, { wave: true, gesture: "sml" }),
+					stand(3, 4),
+					stand(3, 10, { sign: 16, gesture: "agr" }),
+					stand(3, 6, { gesture: "spk" }),
+				],
+			},
+			{
+				name: "Visitor (on the list)", mode: "figure", value: FIGURES.redDress, tile: [0, 0],
+				clips: [
+					walk(2, 8, { gesture: "sml" }),
+					stand(2, 8),
+					stand(2, 12, { gesture: "spk" }),
+					stand(2, 4, { gesture: "sml" }),
+					walk(2, 16, { wave: true, gesture: "sml" }),
+					stand(3, 16, { gesture: "sml" }),
+				],
+			},
+			{
+				name: "Visitor (not on the list)", mode: "figure", value: FIGURES.blondHair, tile: [-2, 0],
+				clips: [
+					stand(2, 16, { gesture: "sml" }),
+					blink("stand", 2),
+					stand(2, 15, { gesture: "sml" }),
+					walk(2, 16),
+					stand(2, 4, { gesture: "srp" }),
+					stand(6, 2, { gesture: "sad" }),
+					walk(6, 10, { gesture: "sad" }),
+				],
+			},
+		],
+	},
+	"agency-training": {
+		label: "Agency: training",
+		note: "A trainer drills three recruits. On each ! sign they turn around, turn back, sit down and stand up, then salute with a wave. One recruit is always a little late.",
+		actors: [
+			{
+				name: "Trainer", mode: "figure", value: FIGURES.whiteTeeBlackPants, tile: [0, 1],
+				clips: [
+					stand(2, 8, { gesture: "spk" }),
+					stand(2, 8, { sign: 13, gesture: "agr" }),
+					stand(2, 8, { gesture: "sml" }),
+					stand(2, 8, { sign: 13, gesture: "agr" }),
+					stand(2, 8, { sign: 13, gesture: "agr" }),
+					stand(2, 8, { gesture: "srp" }),
+					stand(2, 8, { sign: 13, gesture: "spk" }),
+					stand(2, 8, { wave: true, gesture: "sml" }),
+				],
+			},
+			...[[3, -1, "Recruit 1", FIGURES.redShirt], [3, 1, "Recruit 2", FIGURES.blueTop]].map(([x, y, name, value]) => ({
+				name, mode: "figure", value, tile: [x, y],
+				clips: [
+					stand(6, 16),
+					stand(2, 16, { gesture: "sml" }),
+					stand(6, 8),
+					sit(6, 12),
+					stand(6, 4),
+					stand(6, 8, { wave: true }),
+				],
+			})),
+			{
+				name: "Late recruit", mode: "figure", value: FIGURES.orangeTop, tile: [3, 3],
+				clips: [
+					stand(6, 19),
+					stand(2, 13, { gesture: "srp" }),
+					stand(6, 11, { gesture: "sad" }),
+					sit(6, 13, { gesture: "sad" }),
+					stand(6, 4),
+					blink("stand", 6),
+					stand(6, 3, { wave: true, gesture: "srp" }),
+				],
+			},
+		],
+	},
+	"agency-front-desk": {
+		label: "Agency: front desk",
+		note: "A receptionist on the phone greets a visitor, writes the name in a note book, gives a coffee and asks the visitor to wait. A staff member walks past with a clipboard.",
+		actors: [
+			{
+				name: "Receptionist", mode: "figure", value: FIGURES.blueTop, tile: [2, 0],
+				clips: [
+					sit(4, 10, { hand: "carry", handItem: ITEM.phone, gesture: "spk" }),
+					blink("sit", 4, { hand: "carry", handItem: ITEM.phone }),
+					sit(4, 5, { hand: "carry", handItem: ITEM.phone }),
+					sit(4, 8, { wave: true, gesture: "sml", headTurn: 1 }),
+					sit(4, 8, { gesture: "spk", headTurn: 1 }),
+					sit(4, 8, { hand: "carry", handItem: ITEM.notebook, gesture: "sml", headTurn: 1 }),
+					sit(4, 4, { hand: "carry", handItem: CUP, gesture: "sml", headTurn: 1 }),
+					sit(4, 4, { gesture: "sml", headTurn: 1 }),
+					sit(4, 16, { hand: "carry", handItem: ITEM.phone, gesture: "spk" }),
+				],
+			},
+			{
+				name: "Visitor", mode: "figure", value: FIGURES.redShirt, tile: [-2, 1],
+				clips: [
+					walk(2, 12, { gesture: "sml" }),
+					stand(1, 4),
+					stand(1, 8, { wave: true, gesture: "sml" }),
+					stand(1, 8, { gesture: "sml" }),
+					stand(1, 8, { gesture: "spk" }),
+					stand(1, 4, { gesture: "srp" }),
+					stand(1, 4, { hand: "carry", handItem: CUP, gesture: "sml" }),
+					walk(4, 8, { hand: "carry", handItem: CUP }),
+					sit(2, 8, { hand: "drink", handItem: CUP }),
+				],
+			},
+			{
+				name: "Staff", mode: "figure", value: FIGURES.whiteCoat, tile: [5, -2],
+				clips: [
+					stand(4, 16, { hand: "carry", handItem: ITEM.clipboard }),
+					walk(6, 24, { hand: "carry", handItem: ITEM.clipboard }),
+					walk(2, 24, { hand: "carry", handItem: ITEM.clipboard, gesture: "sml" }),
 				],
 			},
 		],
