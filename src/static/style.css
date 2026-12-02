@@ -346,6 +346,9 @@ legend { padding: 0; margin-bottom: var(--space-2); }
 	max-height: min(50vh, 368px);
 	image-rendering: pixelated;
 }
+/* Square canvas: a light dashed edge shows where the GIF ends. An outline is
+   not part of the canvas, so the GIF file does not get it. */
+.stage[data-shape="square"] canvas { outline: 1px dashed rgb(0 48 73 / 0.3); }
 /* Group scenes are wide: keep the old width-only limit, so the preview stays big. */
 .layout-scene .stage canvas { max-height: none; }
 @media (min-width: 900px) { .stage { min-height: 400px; } }
