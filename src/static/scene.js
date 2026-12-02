@@ -124,13 +124,13 @@ function renderActors() {
 					<label class="visually-hidden">Avatar name</label>
 					<input data-field="name" maxlength="40" autocomplete="off" spellcheck="false">
 				</div>
-				<button type="button" class="btn btn-icon btn-danger" data-act="remove" title="Remove">
+				<button type="button" class="btn btn-icon btn-danger" data-act="remove" data-tip="Remove this avatar from the scene">
 					<svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
 				</button>
 			</div>
 			<div class="actor-actions">
 				<p class="hint actor-meta"></p>
-				<button type="button" class="btn" data-act="edit"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>Edit actions</button>
+				<button type="button" class="btn" data-act="edit" data-tip="Change what this avatar does"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>Edit actions</button>
 			</div>
 			<div class="field-row">
 				<div class="field">

@@ -101,23 +101,23 @@ function clipFormHtml(p) {
 	<div class="clip-head">
 		<h2 data-r="title">Clip 1</h2>
 		<div class="icon-row">
-			<button type="button" class="btn btn-icon" data-r="left" aria-label="Move clip earlier" title="Move earlier">${ICON.left}</button>
-			<button type="button" class="btn btn-icon" data-r="right" aria-label="Move clip later" title="Move later">${ICON.right}</button>
-			<button type="button" class="btn btn-icon" data-r="copy" aria-label="Duplicate clip" title="Duplicate">${ICON.copy}</button>
-			<button type="button" class="btn btn-icon btn-danger" data-r="delete" aria-label="Delete clip" title="Delete">${ICON.trash}</button>
+			<button type="button" class="btn btn-icon" data-r="left" aria-label="Move clip earlier" data-tip="Move this clip one place earlier">${ICON.left}</button>
+			<button type="button" class="btn btn-icon" data-r="right" aria-label="Move clip later" data-tip="Move this clip one place later">${ICON.right}</button>
+			<button type="button" class="btn btn-icon" data-r="copy" aria-label="Duplicate clip" data-tip="Make a copy of this clip">${ICON.copy}</button>
+			<button type="button" class="btn btn-icon btn-danger" data-r="delete" aria-label="Delete clip" data-tip="Delete this clip">${ICON.trash}</button>
 		</div>
 	</div>
 
 	<fieldset class="chips">
 		<legend>Pose</legend>
-		<label class="chip"><input type="radio" name="${p}-pose" value="stand"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M12 7v7m0 0-3 7m3-7 3 7M8 11h8"/></svg>Stand</label>
-		<label class="chip"><input type="radio" name="${p}-pose" value="walk"><svg class="icon" viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="m9 21 3-7 3 3v4M7 11l4-4 4 3 3 1"/></svg>Walk</label>
-		<label class="chip"><input type="radio" name="${p}-pose" value="sit"><svg class="icon" viewBox="0 0 24 24"><circle cx="9" cy="5" r="2"/><path d="M9 7v7h7v6M5 20v-6"/></svg>Sit</label>
-		<label class="chip"><input type="radio" name="${p}-pose" value="lay"><svg class="icon" viewBox="0 0 24 24"><circle cx="5" cy="13" r="2"/><path d="M8 14h13M3 18h18"/></svg>Lay</label>
+		<label class="chip" data-tip="Stand still"><input type="radio" name="${p}-pose" value="stand"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M12 7v7m0 0-3 7m3-7 3 7M8 11h8"/></svg>Stand</label>
+		<label class="chip" data-tip="Walk. Turn on Move to go across the stage"><input type="radio" name="${p}-pose" value="walk"><svg class="icon" viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="m9 21 3-7 3 3v4M7 11l4-4 4 3 3 1"/></svg>Walk</label>
+		<label class="chip" data-tip="Sit on the floor"><input type="radio" name="${p}-pose" value="sit"><svg class="icon" viewBox="0 0 24 24"><circle cx="9" cy="5" r="2"/><path d="M9 7v7h7v6M5 20v-6"/></svg>Sit</label>
+		<label class="chip" data-tip="Lie on the floor. Turn on Move to roll"><input type="radio" name="${p}-pose" value="lay"><svg class="icon" viewBox="0 0 24 24"><circle cx="5" cy="13" r="2"/><path d="M8 14h13M3 18h18"/></svg>Lay</label>
 	</fieldset>
 
 	<div class="move-row" data-r="moveRow">
-		<label class="switch"><input type="checkbox" data-r="move"> Move across the stage (walk, or roll when lying)</label>
+		<label class="switch" data-tip="Move the avatar one tile for each step of the walk"><input type="checkbox" data-r="move"> Move across the stage (walk, or roll when lying)</label>
 		<div class="field field-inline">
 			<label for="${p}-tile-frames">Speed</label>
 			<select id="${p}-tile-frames" data-r="tileFrames">
@@ -131,10 +131,10 @@ function clipFormHtml(p) {
 
 	<fieldset class="chips">
 		<legend>Add actions <span class="hint">(mix any of them)</span></legend>
-		<label class="chip"><input type="checkbox" data-r="wave"><svg class="icon" viewBox="0 0 24 24"><path d="M7 11V5a2 2 0 0 1 4 0v5m0-1V4a2 2 0 0 1 4 0v6m0-3a2 2 0 0 1 4 0v7a7 7 0 0 1-14 0v-2"/></svg>Wave</label>
-		<label class="chip"><input type="checkbox" name="${p}-hand" value="carry"><svg class="icon" viewBox="0 0 24 24"><path d="M6 8h12l-2 13H8zM9 8V4h6v4"/></svg>Carry</label>
-		<label class="chip"><input type="checkbox" name="${p}-hand" value="drink"><svg class="icon" viewBox="0 0 24 24"><path d="M7 4h10l-1 16H8zM7 9h10"/></svg>Drink</label>
-		<label class="chip"><input type="checkbox" data-r="signOn"><svg class="icon" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="10" rx="1"/><path d="M12 13v8"/></svg>Sign</label>
+		<label class="chip" data-tip="Wave a hand"><input type="checkbox" data-r="wave"><svg class="icon" viewBox="0 0 24 24"><path d="M7 11V5a2 2 0 0 1 4 0v5m0-1V4a2 2 0 0 1 4 0v6m0-3a2 2 0 0 1 4 0v7a7 7 0 0 1-14 0v-2"/></svg>Wave</label>
+		<label class="chip" data-tip="Hold the hand item"><input type="checkbox" name="${p}-hand" value="carry"><svg class="icon" viewBox="0 0 24 24"><path d="M6 8h12l-2 13H8zM9 8V4h6v4"/></svg>Carry</label>
+		<label class="chip" data-tip="Drink or use the hand item"><input type="checkbox" name="${p}-hand" value="drink"><svg class="icon" viewBox="0 0 24 24"><path d="M7 4h10l-1 16H8zM7 9h10"/></svg>Drink</label>
+		<label class="chip" data-tip="Hold up a sign"><input type="checkbox" data-r="signOn"><svg class="icon" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="10" rx="1"/><path d="M12 13v8"/></svg>Sign</label>
 	</fieldset>
 	<p class="hint" data-r="layNote" hidden>The imager does not draw wave, hand items or signs when the avatar lays.</p>
 
@@ -171,7 +171,7 @@ function clipFormHtml(p) {
 		</fieldset>
 		<div class="field">
 			<label for="${p}-head">Head direction</label>
-			<select id="${p}-head" data-r="head">
+			<select id="${p}-head" data-r="head" data-tip="Turn the head one step to the left or right of the body">
 				<option value="same">Same as body</option>
 				<option value="-1">Turn left</option>
 				<option value="1">Turn right</option>
@@ -260,7 +260,7 @@ class ClipEditor {
 				b.type = "button";
 				b.dataset.dir = dir;
 				b.setAttribute("aria-label", `Face ${DIR_NAMES[dir]} (direction ${dir})`);
-				b.title = `${DIR_NAMES[dir]} (${dir})`;
+				b.dataset.tip = `Face ${DIR_NAMES[dir]} (direction ${dir})`;
 				// Arrow points right at 0 degrees. Direction 1 is right, each step is 45 degrees.
 				b.innerHTML = `<svg class="icon" viewBox="0 0 24 24" style="transform:rotate(${(dir - 1) * 45}deg)"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>`;
 				this.compassGrid.append(b);
@@ -376,6 +376,7 @@ class ClipEditor {
 			const b = document.createElement("button");
 			b.type = "button";
 			b.className = "clip-card";
+			b.dataset.tip = "Select this clip to edit it";
 			b.setAttribute("aria-current", String(i === m.selected));
 			b.innerHTML = `<b>Clip ${i + 1}</b><span></span><span class="hint">${c.frames} frames · faces ${DIR_NAMES[c.body]}${c.pose === "walk" && c.move ? " · moves" : ""}</span><i class="bar"></i>`;
 			b.querySelector("span").textContent = clipSummary(c);
@@ -385,7 +386,7 @@ class ClipEditor {
 			});
 			const grip = document.createElement("span");
 			grip.className = "clip-grip";
-			grip.title = "Drag to move this clip";
+			grip.dataset.tip = "Drag to move this clip";
 			grip.setAttribute("aria-hidden", "true");
 			grip.innerHTML = ICON.grip;
 			grip.addEventListener("pointerdown", (e) => this.startDrag(e, item, i));
@@ -395,6 +396,7 @@ class ClipEditor {
 		const add = document.createElement("button");
 		add.type = "button";
 		add.className = "clip-card add";
+		add.dataset.tip = "Add a new clip at the end. It starts as a copy of the last clip";
 		add.innerHTML = `${ICON.plus}Add clip`;
 		add.addEventListener("click", () => {
 			// A new clip starts from the last clip, so the action continues.
