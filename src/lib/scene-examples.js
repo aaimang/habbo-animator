@@ -5,7 +5,8 @@
  * Scenes are 48 to 64 frames at 8 fps. In most scenes every actor ends
  * where it starts, so the GIF loops with no jump. Some scenes tell a story
  * that ends in another place (Welcome party, Farewell, Running race,
- * Football tackle, the agency scenes), and the GIF starts again.
+ * Football tackle, the agency scenes, Wedding, Musical chairs, Café queue,
+ * Dance-off), and the GIF starts again.
  * Needs lib/clip-helpers.js first.
  */
 
@@ -46,6 +47,7 @@ const ITEM = {
 	energyDrink: 102,
 	football: 1101,
 	notebook: 1087, // Note Book
+	pinkBalloon: 1057,
 };
 
 /** A run around a 6 x 6 tile square: 12 frames per side at 2 frames per tile. */
@@ -886,6 +888,275 @@ const SCENES = {
 					stand(4, 16, { hand: "carry", handItem: ITEM.clipboard }),
 					walk(6, 24, { hand: "carry", handItem: ITEM.clipboard }),
 					walk(2, 24, { hand: "carry", handItem: ITEM.clipboard, gesture: "sml" }),
+				],
+			},
+		],
+	},
+	"wedding": {
+		label: "Wedding",
+		note: "The couple walks in side by side. The host speaks, the couple says yes and shows hearts, and friends cheer with a balloon and a heart sign.",
+		actors: [
+			{
+				name: "Groom", mode: "figure", value: FIGURES.whiteTeeBlackPants, tile: [-1, 0],
+				clips: [
+					walk(2, 12, { gesture: "sml" }),
+					stand(3, 4, { gesture: "sml" }),
+					stand(3, 8, { gesture: "spk" }),
+					stand(3, 8, { sign: 11, gesture: "sml" }),
+					stand(3, 8, { wave: true, gesture: "sml" }),
+					blink("stand", 3),
+					stand(3, 7, { gesture: "sml" }),
+				],
+			},
+			{
+				name: "Bride", mode: "figure", value: FIGURES.redDress, tile: [-1, 1],
+				clips: [
+					walk(2, 12, { gesture: "sml" }),
+					stand(3, 12, { gesture: "sml" }),
+					stand(3, 8, { sign: 11, gesture: "sml" }),
+					blink("stand", 3),
+					stand(3, 7, { wave: true, gesture: "sml" }),
+					stand(3, 8, { gesture: "sml" }),
+				],
+			},
+			{
+				name: "Host", mode: "figure", value: FIGURES.whiteCoat, tile: [3, -1],
+				clips: [
+					stand(4, 12, { gesture: "sml" }),
+					stand(4, 12, { gesture: "spk", headTurn: 1 }),
+					stand(4, 8, { gesture: "sml", headTurn: 1 }),
+					stand(4, 8, { wave: true, gesture: "sml" }),
+					blink("stand", 4),
+					stand(4, 7, { gesture: "sml" }),
+				],
+			},
+			{
+				name: "Balloon friend", mode: "figure", value: FIGURES.blondHair, tile: [5, 2],
+				clips: [
+					stand(5, 20, { hand: "carry", handItem: ITEM.pinkBalloon, gesture: "sml" }),
+					stand(5, 10, { hand: "carry", handItem: ITEM.pinkBalloon, wave: true, gesture: "sml" }),
+					blink("stand", 5, { hand: "carry", handItem: ITEM.pinkBalloon }),
+					stand(5, 17, { hand: "carry", handItem: ITEM.pinkBalloon, gesture: "sml" }),
+				],
+			},
+			{
+				name: "Heart friend", mode: "figure", value: FIGURES.blueTop, tile: [0, 3],
+				clips: [
+					stand(2, 20, { gesture: "sml" }),
+					stand(2, 14, { sign: 11, gesture: "sml" }),
+					stand(2, 14, { wave: true, gesture: "sml" }),
+				],
+			},
+		],
+	},
+	"musical-chairs": {
+		label: "Musical chairs",
+		note: "Four players walk around the room. On the ! sign three of them sit down fast. The one left standing gets a red card and walks away sad.",
+		actors: [
+			{
+				name: "Player 1", mode: "figure", value: FIGURES.redShirt, tile: [0, 0],
+				clips: [walk(2, 12, { gesture: "sml" }), walk(4, 12, { gesture: "sml" }), sit(4, 10, { gesture: "sml" }), blink("sit", 4), sit(4, 13, { gesture: "sml" })],
+			},
+			{
+				name: "Player 2", mode: "figure", value: FIGURES.orangeTop, tile: [3, 0],
+				clips: [walk(4, 12, { gesture: "sml" }), walk(6, 12, { gesture: "sml" }), sit(6, 12, { gesture: "sml" }), sit(6, 12, { gesture: "spk" })],
+			},
+			{
+				name: "Player 3", mode: "figure", value: FIGURES.blueTop, tile: [0, 3],
+				clips: [walk(0, 12, { gesture: "sml" }), walk(2, 12, { gesture: "sml" }), sit(2, 10, { gesture: "sml" }), blink("sit", 2), sit(2, 13, { gesture: "sml" })],
+			},
+			{
+				name: "Too slow", mode: "figure", value: FIGURES.greyBeanie, tile: [3, 3],
+				clips: [
+					walk(6, 12, { gesture: "sml" }),
+					walk(0, 12, { gesture: "sml" }),
+					stand(3, 4, { gesture: "srp" }),
+					stand(3, 8, { gesture: "sad" }),
+					stand(5, 2, { gesture: "sad" }),
+					walk(5, 8, { gesture: "sad" }),
+					stand(5, 2, { gesture: "sad" }),
+				],
+			},
+			{
+				// Outside the circle, so the players do not walk through the host.
+				name: "Host", mode: "figure", value: FIGURES.whiteTeeBlackPants, tile: [5, -1],
+				clips: [
+					stand(4, 8, { gesture: "spk" }),
+					stand(4, 8, { gesture: "sml" }),
+					blink("stand", 4),
+					stand(4, 7, { gesture: "sml" }),
+					stand(4, 4, { sign: 13, gesture: "agr" }),
+					stand(4, 4, { gesture: "srp" }),
+					stand(4, 12, { sign: 16, gesture: "agr" }),
+					stand(4, 4, { gesture: "sml" }),
+				],
+			},
+		],
+	},
+	"hospital": {
+		label: "Hospital emergency",
+		note: "A patient faints. A friend runs for help, the doctor runs in with a syringe and gives a shot, and the patient sits up and waves.",
+		actors: [
+			{
+				name: "Patient", mode: "figure", value: FIGURES.redShirt, tile: [2, 1],
+				clips: [
+					stand(2, 6, { gesture: "sml" }),
+					stand(2, 2, { gesture: "srp" }),
+					lie(2, 22, { gesture: "eyb" }),
+					lie(2, 2, { gesture: "srp" }),
+					sit(2, 6, { gesture: "sml" }),
+					stand(2, 10, { wave: true, gesture: "sml" }),
+				],
+			},
+			{
+				name: "Friend", mode: "figure", value: FIGURES.blondHair, tile: [3, 3],
+				clips: [
+					stand(5, 8, { gesture: "srp" }),
+					run(2, 8, { gesture: "srp" }),
+					stand(2, 4, { gesture: "spk" }),
+					run(6, 8, { gesture: "srp" }),
+					stand(5, 10, { gesture: "sad" }),
+					stand(5, 10, { gesture: "sml" }),
+				],
+			},
+			{
+				name: "Doctor", mode: "figure", value: FIGURES.whiteCoat, tile: [8, 1],
+				clips: [
+					stand(6, 16, { hand: "carry", handItem: ITEM.syringe }),
+					run(6, 8, { hand: "carry", handItem: ITEM.syringe, gesture: "agr" }),
+					stand(6, 6, { hand: "carry", handItem: ITEM.syringe, gesture: "spk" }),
+					stand(6, 4, { hand: "carry", handItem: ITEM.syringe, gesture: "agr" }),
+					stand(5, 6, { gesture: "sml" }),
+					stand(5, 8, { wave: true, gesture: "sml" }),
+				],
+			},
+		],
+	},
+	"ghost-prank": {
+		label: "Ghost prank",
+		note: "A grey friend lies still on the floor. Two friends walk past talking, the ghost jumps up with a skull sign, and they run away screaming. Then the ghost lies down again.",
+		actors: [
+			{
+				name: "Ghost", mode: "figure", value: FIGURES.greySkin, tile: [3, 1],
+				clips: [
+					lie(4, 16, { gesture: "eyb" }),
+					lie(4, 1, { gesture: "agr" }),
+					stand(4, 1, { gesture: "agr" }),
+					stand(4, 12, { sign: 12, gesture: "agr" }),
+					stand(4, 4, { gesture: "sml" }),
+					lie(4, 14, { gesture: "eyb" }),
+				],
+			},
+			{
+				name: "Talker", mode: "figure", value: FIGURES.orangeTop, tile: [0, 3],
+				clips: [
+					walk(2, 16, { gesture: "spk" }),
+					stand(2, 2, { gesture: "srp" }),
+					stand(6, 4, { gesture: "srp" }),
+					run(6, 8, { gesture: "srp" }),
+					stand(2, 18, { gesture: "sad" }),
+				],
+			},
+			{
+				name: "Listener", mode: "figure", value: FIGURES.whiteShirt, tile: [-1, 4],
+				clips: [
+					walk(2, 16, { gesture: "sml" }),
+					stand(2, 2, { gesture: "srp" }),
+					stand(6, 4, { gesture: "srp" }),
+					run(6, 8, { gesture: "srp" }),
+					stand(2, 18, { gesture: "srp" }),
+				],
+			},
+		],
+	},
+	"cafe-queue": {
+		label: "Café queue",
+		note: "Three customers wait in line. The barista gives each one a coffee in turn. The last one gets a pink drink by mistake and gets angry.",
+		actors: [
+			{
+				name: "Barista", mode: "figure", value: FIGURES.whiteCoat, tile: [3, -1],
+				clips: [
+					stand(4, 4, { hand: "carry", handItem: CUP, gesture: "sml", headTurn: 1 }),
+					stand(4, 14, { gesture: "sml", headTurn: 1 }),
+					stand(4, 4, { gesture: "spk", headTurn: 1 }),
+					stand(4, 4, { hand: "carry", handItem: CUP, gesture: "sml", headTurn: 1 }),
+					stand(4, 8, { gesture: "sml", headTurn: 1 }),
+					blink("stand", 4, { headTurn: 1 }),
+					stand(4, 7, { headTurn: 1 }),
+					stand(4, 2, { hand: "carry", handItem: PINK_DRINK, gesture: "spk", headTurn: 1 }),
+					stand(4, 4, { gesture: "srp", headTurn: 1 }),
+				],
+			},
+			{
+				name: "Customer 1", mode: "figure", value: FIGURES.redShirt, tile: [2, 0],
+				clips: [
+					stand(1, 4, { gesture: "spk" }),
+					stand(1, 6, { hand: "carry", handItem: CUP, gesture: "sml" }),
+					walk(3, 8, { hand: "carry", handItem: CUP }),
+					stand(3, 10, { hand: "drink", handItem: CUP }),
+					stand(3, 20, { hand: "carry", handItem: CUP, gesture: "sml" }),
+				],
+			},
+			{
+				name: "Customer 2", mode: "figure", value: FIGURES.blueTop, tile: [1, 1],
+				clips: [
+					stand(1, 18, { gesture: "sml" }),
+					walk(1, 4),
+					stand(1, 4, { gesture: "spk" }),
+					stand(1, 8, { hand: "carry", handItem: CUP, gesture: "sml" }),
+					walk(4, 8, { hand: "carry", handItem: CUP }),
+					stand(3, 6, { hand: "drink", handItem: CUP }),
+				],
+			},
+			{
+				name: "Customer 3", mode: "figure", value: FIGURES.blondHair, tile: [0, 2],
+				clips: [
+					stand(1, 18),
+					walk(1, 4),
+					stand(1, 16, { gesture: "sml" }),
+					walk(1, 4),
+					stand(1, 2, { gesture: "spk" }),
+					stand(1, 4, { hand: "carry", handItem: PINK_DRINK, gesture: "agr" }),
+				],
+			},
+		],
+	},
+	"dance-off": {
+		label: "Dance-off",
+		note: "Two dancers spin in turn. Three judges score them with 10, 9 and a heart, and the winner gets the trophy.",
+		actors: [
+			{
+				name: "Judge 1", mode: "figure", value: FIGURES.orangeTop, tile: [-1, 1],
+				clips: [stand(3, 14, { gesture: "sml" }), blink("stand", 3), stand(3, 17), stand(3, 8, { sign: 10, gesture: "sml" }), stand(3, 8, { wave: true, gesture: "sml" })],
+			},
+			{
+				name: "Judge 2", mode: "figure", value: FIGURES.witchHat, tile: [0, 0],
+				clips: [
+					stand(3, 32, { hand: "carry", handItem: ITEM.trophy, gesture: "sml" }),
+					stand(3, 8, { sign: 9, gesture: "sml" }),
+					stand(3, 8, { wave: true, gesture: "sml" }),
+				],
+			},
+			{
+				name: "Judge 3", mode: "figure", value: FIGURES.blueTop, tile: [1, -1],
+				clips: [stand(3, 20, { gesture: "sml" }), blink("stand", 3), stand(3, 11, { gesture: "srp" }), stand(3, 8, { sign: 11, gesture: "sml" }), stand(3, 8, { wave: true, gesture: "sml" })],
+			},
+			{
+				name: "Dancer 1", mode: "figure", value: FIGURES.redShirt, tile: [3, 4],
+				clips: [
+					...[3, 4, 5, 6, 7, 0, 1, 2].map((d) => stand(d, 2, { wave: true, gesture: "sml" })),
+					stand(3, 16, { gesture: "sml" }),
+					stand(3, 8, { gesture: "srp" }),
+					stand(3, 8, { hand: "carry", handItem: ITEM.trophy, wave: true, gesture: "sml" }),
+				],
+			},
+			{
+				name: "Dancer 2", mode: "figure", value: FIGURES.redDress, tile: [5, 2],
+				clips: [
+					stand(3, 16, { gesture: "sml" }),
+					...[3, 2, 1, 0, 7, 6, 5, 4].map((d) => stand(d, 2, { wave: true, gesture: "sml" })),
+					stand(3, 8, { gesture: "srp" }),
+					stand(3, 8, { gesture: "sad" }),
 				],
 			},
 		],
