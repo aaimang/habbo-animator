@@ -179,6 +179,8 @@ function renderActors() {
 		ui.actors.append(li);
 	});
 	q("#add-mine").disabled = q("#add-idle").disabled = scene.actors.length >= MAX_ACTORS;
+	if (markedActor >= 0) markActorCard(markedActor);
+	wardrobeTarget();
 }
 
 ui.actors.addEventListener("input", (e) => {
@@ -192,6 +194,7 @@ ui.actors.addEventListener("input", (e) => {
 		li.querySelector("[data-act=remove]").setAttribute("aria-label", `Remove ${a.name || "this avatar"}`);
 		li.querySelector("[data-act=edit]").setAttribute("aria-label", `Edit actions of ${a.name || "this avatar"}`);
 		saveScene();
+		wardrobeTarget();
 		return;
 	}
 	if (f === "mode") {
@@ -209,6 +212,57 @@ ui.actors.addEventListener("input", (e) => {
 	scene.example = "";
 	sceneChanged(true, f === "value" ? 600 : 200, false);
 });
+/* ---------- Wardrobe (static/wardrobe.js) ----------
+ * The wardrobe uses the avatar that the user touched last. With no such
+ * avatar it asks which one.
+ */
+let lastActor = -1;
+/** Avatar card that the open wardrobe highlights, or -1. */
+let markedActor = -1;
+/** Tell the wardrobe that the avatars or the active avatar changed. */
+const wardrobeTarget = () => document.dispatchEvent(new Event("wardrobe:target"));
+/** A click anywhere on a card (or keyboard focus in it) makes that avatar the wardrobe target. */
+function pickActorCard(e) {
+	const li = e.target.closest(".actor-card");
+	if (!li || +li.dataset.index === lastActor) return;
+	lastActor = +li.dataset.index;
+	wardrobeTarget();
+}
+ui.actors.addEventListener("pointerdown", pickActorCard);
+ui.actors.addEventListener("focusin", pickActorCard);
+/** Put the highlight on card i (and take it off the others). The cards are built again often. */
+function markActorCard(i) {
+	markedActor = i;
+	ui.actors.querySelectorAll(".actor-card").forEach((li) => {
+		li.classList.toggle("is-look-target", +li.dataset.index === i);
+	});
+}
+window.WARDROBE_HOST = {
+	targets: () => scene.actors.map((a, i) => a.name || `Avatar ${i + 1}`),
+	active: () => (lastActor < scene.actors.length ? lastActor : -1),
+	setActive(i) {
+		lastActor = i;
+		wardrobeTarget();
+	},
+	mark: markActorCard,
+	source: (i) => ({ hotel: scene.hotel, mode: scene.actors[i].mode, value: scene.actors[i].value.trim() }),
+	apply(i, figure) {
+		const a = scene.actors[i];
+		a.mode = "figure";
+		a.value = figure;
+		scene.example = "";
+		sceneChanged(true, 0, true);
+		// Show which avatar got the look.
+		const li = ui.actors.querySelector(`.actor-card[data-index="${i}"]`);
+		if (li) {
+			li.scrollIntoView({ block: "nearest", behavior: "smooth" });
+			li.classList.remove("is-look-flash");
+			void li.offsetWidth;
+			li.classList.add("is-look-flash");
+		}
+	},
+};
+
 ui.actors.addEventListener("click", (e) => {
 	const edit = e.target.closest("[data-act=edit]");
 	if (edit) {
@@ -222,6 +276,7 @@ ui.actors.addEventListener("click", (e) => {
 		return;
 	}
 	scene.actors.splice(+b.closest(".actor-card").dataset.index, 1);
+	lastActor = -1;
 	scene.example = "";
 	sceneChanged(true, 0, true);
 });
@@ -268,6 +323,9 @@ function openActorEditor(i) {
 	const a = scene.actors[i];
 	if (!a) return;
 	editing = i;
+	// Looks from the wardrobe go to the avatar that is open in the editor.
+	lastActor = i;
+	wardrobeTarget();
 	q("#h-actor-editor").textContent = `Actions of ${a.name || `avatar ${i + 1}`}`;
 	actorEditor.setModel(a);
 	updateActorEditorInfo();
@@ -301,6 +359,7 @@ function showActorProgress() {
 }
 
 ui.example.addEventListener("change", () => {
+	lastActor = -1;
 	if (!SCENES[ui.example.value]) return;
 	const keep = { fps: scene.fps, zoom: scene.zoom, bg: scene.bg, floor: scene.floor, size: scene.size, hotel: scene.hotel };
 	Object.assign(scene, exampleState(ui.example.value), keep);
@@ -419,6 +478,8 @@ async function rebuildScene() {
 		});
 		if (token !== sToken) return;
 		sBuilt = { plan, imgs, box: null };
+		// The images loaded, so every Habbo name exists: the wardrobe may save their looks.
+		document.dispatchEvent(new Event("wardrobe:loaded"));
 		sCur = Math.min(sCur, plan.length - 1);
 		ui.scrub.max = plan.length - 1;
 		resizeSceneCanvas();

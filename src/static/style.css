@@ -814,3 +814,151 @@ legend { padding: 0; margin-bottom: var(--space-2); }
 @media (prefers-reduced-motion: no-preference) {
 	.card-zoom img { transition: transform 160ms ease-out; }
 }
+
+/* ---------- Outfit wardrobe (static/wardrobe.js) ---------- */
+.wardrobe {
+	--wardrobe-edge: var(--space-4);
+	position: fixed; z-index: 30;
+	display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-3);
+	pointer-events: none;
+}
+/* The button sits on the left or right edge; wardrobe.js sets its height
+   (top or bottom). The panel opens toward the middle, above or below it. */
+.wardrobe.at-right { right: var(--wardrobe-edge); }
+.wardrobe.at-left { left: var(--wardrobe-edge); align-items: flex-start; }
+.wardrobe.opens-down { flex-direction: column-reverse; }
+.wardrobe > * { pointer-events: auto; }
+.wardrobe-toggle {
+	width: 52px; height: 52px; padding: 0;
+	touch-action: none;
+	cursor: grab;
+	border-radius: 50%;
+	background: var(--c-sky); color: var(--c-white);
+}
+.wardrobe-toggle .icon { width: 26px; height: 26px; }
+.wardrobe-toggle:hover { background: var(--c-navy); }
+.wardrobe.is-open .wardrobe-toggle { background: var(--c-navy); }
+/* A look was saved by itself: the button pulses one time. */
+.wardrobe-toggle.has-new { animation: wardrobe-new 1.2s ease-out; }
+@keyframes wardrobe-new {
+	0% { box-shadow: var(--shadow-sm), 0 0 0 0 rgb(193 18 31 / 0.6); }
+	100% { box-shadow: var(--shadow-sm), 0 0 0 14px rgb(193 18 31 / 0); }
+}
+@media (prefers-reduced-motion: reduce) { .wardrobe-toggle.has-new { animation: none; } }
+.wardrobe.is-dragging .wardrobe-toggle { cursor: grabbing; transition: none; box-shadow: var(--shadow); }
+.wardrobe.is-dragging .wardrobe-panel { visibility: hidden; }
+.wardrobe-panel {
+	width: min(320px, calc(100vw - 2 * var(--wardrobe-edge)));
+	/* --wardrobe-room: free height above or below the button (wardrobe.js). */
+	max-height: min(560px, var(--wardrobe-room, 70vh));
+	display: flex; flex-direction: column; gap: var(--space-3);
+	padding: var(--space-4);
+	background: var(--c-cream);
+	border: var(--border); border-radius: var(--radius);
+	box-shadow: var(--shadow);
+}
+.wardrobe-panel[hidden] { display: none; }
+.wardrobe-head { display: flex; align-items: center; gap: var(--space-2); }
+.wardrobe-head h2 { flex: 1; }
+.wardrobe-head h2 { margin: 0; font-size: var(--text-lg); }
+.wardrobe-count { font: 700 var(--text-sm) var(--font); }
+.wardrobe-status:empty { display: none; }
+.wardrobe-status.error { color: var(--c-red); font-weight: 700; }
+.wardrobe .link-btn {
+	padding: 0; border: 0; background: none;
+	color: var(--c-ink); font: 800 var(--text-sm) var(--font);
+	text-decoration: underline; cursor: pointer;
+}
+.wardrobe-target { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); font-weight: 700; }
+.wardrobe-target[hidden] { display: none; }
+.wardrobe-pick .btn[aria-current="true"] { background: var(--c-sky); color: var(--c-white); }
+.wardrobe-pick {
+	display: flex; flex-direction: column; gap: var(--space-2);
+	padding: var(--space-3); background: var(--c-white);
+	border: 2px solid var(--c-ink); border-radius: var(--radius-sm);
+}
+.wardrobe-pick[hidden] { display: none; }
+.wardrobe-pick-list { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.wardrobe-pick .btn { min-height: 36px; font-size: var(--text-sm); text-transform: none; }
+.wardrobe-list {
+	list-style: none; margin: 0; padding: 2px 6px 6px 2px;
+	display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: var(--space-2);
+	overflow-y: auto; min-height: 0;
+}
+.wardrobe-empty[hidden] { display: none; }
+.look {
+	position: relative;
+	display: flex; flex-direction: column; align-items: center; gap: 2px;
+	padding: var(--space-1);
+	background: var(--c-white);
+	border: 2px solid var(--c-ink); border-radius: var(--radius-sm);
+	box-shadow: 2px 2px 0 var(--c-ink);
+}
+.look.is-flash { animation: look-flash 900ms ease-out; }
+@keyframes look-flash { from { background: var(--c-sky); } to { background: var(--c-white); } }
+.look-use {
+	width: 64px; height: 68px; padding: 0;
+	display: grid; place-items: center;
+	border: 0; border-radius: 6px; background: var(--c-cream);
+	cursor: pointer;
+}
+.look-use:hover { background: #f6dfb0; }
+.look-use img {
+	image-rendering: pixelated;
+	user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.look-use:focus-visible, .look-tool:focus-visible { outline: 3px solid var(--c-red); outline-offset: 2px; }
+.look-name, .look-rename-input {
+	width: 100%;
+	font: 700 0.75rem/1.3 var(--font);
+	text-align: center;
+	overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.look-rename-input { padding: 1px 2px; border: 2px solid var(--c-ink); border-radius: 4px; }
+.look-tools { display: flex; gap: 2px; }
+.look-tool {
+	width: 28px; height: 28px; padding: 0;
+	display: grid; place-items: center;
+	border: 0; border-radius: 6px; background: none; color: var(--c-ink);
+	cursor: pointer;
+}
+.look-tool .icon { width: 16px; height: 16px; }
+.look-tool:hover { background: var(--c-cream); }
+.look-tool[data-act="delete"]:hover { background: var(--c-red); color: var(--c-white); }
+.look-zoom {
+	position: fixed; z-index: 90;
+	display: flex; flex-direction: column; align-items: center; gap: var(--space-1);
+	padding: var(--space-2) var(--space-3);
+	background: var(--c-white);
+	border: var(--border); border-radius: var(--radius-sm);
+	box-shadow: var(--shadow-sm);
+	pointer-events: none;
+}
+.look-zoom[hidden] { display: none; }
+.look-zoom img { image-rendering: pixelated; }
+.look-zoom span { font: 800 var(--text-sm) var(--font); max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 600px) {
+	.wardrobe { --wardrobe-edge: var(--space-3); }
+}
+
+/* Group scene: the avatar card that wardrobe looks go to. */
+.actor-card { position: relative; }
+.actor-card.is-look-target {
+	outline: 3px dashed var(--c-sky);
+	outline-offset: 3px;
+}
+.actor-card.is-look-target::after {
+	content: "Wardrobe looks go here";
+	position: absolute; top: -11px; right: var(--space-3);
+	padding: 1px var(--space-2);
+	background: var(--c-sky); color: var(--c-white);
+	border-radius: 999px;
+	font: 800 0.6875rem/1.4 var(--font);
+	text-transform: uppercase; letter-spacing: 0.02em;
+	pointer-events: none;
+}
+.actor-card.is-look-flash { animation: actor-look-flash 1s ease-out; }
+@keyframes actor-look-flash { from { background: var(--c-sky); } to { background: var(--c-cream); } }
+@media (prefers-reduced-motion: reduce) {
+	.actor-card.is-look-flash, .look.is-flash { animation: none; }
+}
