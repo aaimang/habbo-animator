@@ -290,8 +290,10 @@ legend { padding: 0; margin-bottom: var(--space-2); }
 .icon-row { display: flex; gap: var(--space-2); }
 
 .move-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
-.move-row[aria-disabled="true"] { opacity: 0.45; }
+/* Grey out the switch and Speed, but keep the hint easy to read. */
+.move-row[aria-disabled="true"] > :not(.move-hint) { opacity: 0.45; }
 .move-row select { width: auto; }
+.move-hint { flex: 1 0 100%; }
 .switch {
 	min-height: var(--tap);
 	display: inline-flex; align-items: center; gap: var(--space-2);
@@ -573,6 +575,10 @@ legend { padding: 0; margin-bottom: var(--space-2); }
 	font-weight: 900;
 	box-shadow: var(--shadow-sm);
 }
+/* A plain bullet list inside a step: no number badge. */
+.steps li ul { margin: var(--space-2) 0 0; padding-left: 1.25rem; list-style: disc; display: flex; flex-direction: column; gap: var(--space-1); }
+.steps li ul li { counter-increment: none; padding-left: 0; min-height: 0; }
+.steps li ul li::before { content: none; }
 .terms { margin: 0; display: grid; gap: var(--space-2) var(--space-4); }
 .terms dt { font-weight: 900; text-transform: uppercase; font-size: var(--text-sm); margin-top: var(--space-2); }
 .terms dd { margin: 0; }
