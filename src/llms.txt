@@ -7,6 +7,10 @@
 - [One avatar](https://aaimang.github.io/habbo-animator/): pick an avatar, set clips, preview and download the GIF.
 - [Group scene](https://aaimang.github.io/habbo-animator/scene.html): put many avatars on one isometric floor and save one GIF. 27 example scenes, for example a wedding, musical chairs, a dance-off, a welcome party, a farewell, a police chase, an award show, a running race, a football tackle and Habbo agency work (security, training, front desk).
 - [Guide](https://aaimang.github.io/habbo-animator/guide.html): step-by-step help for new users, with examples that open in one click.
+
+## Features
+
+- Wardrobe: a floating panel on the One avatar and Group scene pages. It keeps up to 40 looks (figure codes) in the browser (localStorage) and saves the looks of Habbo names by itself. Click a look to give it to an avatar. Help: [Guide, Wardrobe](https://aaimang.github.io/habbo-animator/guide.html#wardrobe).
 - [Disclaimer](https://aaimang.github.io/habbo-animator/disclaimer.html): draft disclaimer and notes about Habbo images.
 
 ## Source
