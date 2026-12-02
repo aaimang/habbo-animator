@@ -707,7 +707,7 @@ legend { padding: 0; margin-bottom: var(--space-2); }
 .clip-item.drop-after::after { right: -9px; }
 
 /* Hand item search box (combobox). */
-#hand-item-field { grid-column: 1 / -1; }
+.hand-item-field { grid-column: 1 / -1; }
 .combo { position: relative; }
 .combo-list {
 	position: absolute; left: 0; right: 0; top: calc(100% + 4px);
@@ -738,3 +738,20 @@ legend { padding: 0; margin-bottom: var(--space-2); }
 .actor-name-field { flex: 1; }
 .actor-name-field input { font-weight: 800; }
 .actor-card .actor-meta { margin: 0; }
+
+/* Clip form made by ClipEditor: same spacing as the panel it sits in. */
+.clip-form { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+
+/* Scene: "Edit actions" row in each avatar card, and the editor panel. */
+.actor-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.actor-actions .btn { font-size: var(--text-sm); }
+.actor-editor-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.actor-editor-head h2 { min-width: 0; overflow-wrap: anywhere; }
+@media (min-width: 900px) {
+	/* Keep the whole-scene preview on screen while the editor scrolls. */
+	/* Not while a GIF result shows: then the panel is taller than the window. */
+	.layout-scene .stage-panel:not(:has(.result:not([hidden]))) { position: sticky; top: 88px; align-self: start; }
+}
+
+/* A hidden panel stays hidden: .panel sets display, which would beat [hidden]. */
+.panel[hidden] { display: none; }

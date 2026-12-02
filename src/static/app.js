@@ -1,24 +1,15 @@
 /**
  * Habbo Animator – Studio page.
  *
- * Holds the page state (avatar, clips, player options), binds the form,
- * plays the preview and exports the GIF. Frame planning and GIF encoding
- * live in lib/clip-renderer.js and lib/gif-encoder.js.
+ * Holds the page state (avatar, clips, player options), binds the avatar and
+ * player controls, plays the preview and exports the GIF. The clip form and
+ * the timeline are the shared ClipEditor (lib/clip-editor.js). Frame planning
+ * and GIF encoding live in lib/clip-renderer.js and lib/gif-encoder.js.
  */
 
 const STORE_KEY = "habbo-animator:v1";
 const MAX_TOTAL_FRAMES = 600;
 const DEFAULT_FIGURE = "hr-893-61.hd-180-1.ch-215-96.lg-280-93.sh-290-101.ha-1013-1423";
-
-/** Screen layout of the 8 body directions. null is the centre cell. */
-const COMPASS = [
-	[6, 7, 0],
-	[5, null, 1],
-	[4, 3, 2],
-];
-const DIR_NAMES = ["up right", "right", "down right", "down", "down left", "left", "up left", "up"];
-const POSE_NAMES = { stand: "Stand", walk: "Walk", sit: "Sit", lay: "Lay" };
-const GESTURE_NAMES = { sml: "smile", sad: "sad", agr: "angry", srp: "surprised", spk: "talk", eyb: "eyes closed" };
 
 /**
  * Example timelines for the "Example" menu.
@@ -139,23 +130,6 @@ function defaultState() {
 	};
 }
 
-/** Force saved values back into their valid ranges. */
-function cleanClip(c) {
-	const int = (v, min, max, d) => (Number.isInteger(v) && v >= min && v <= max ? v : d);
-	c.frames = int(c.frames, 1, 240, 16);
-	c.body = int(c.body, 0, 7, 2);
-	c.headTurn = int(c.headTurn, -1, 1, 0);
-	c.tileFrames = int(c.tileFrames, 1, 8, 4);
-	c.handItem = int(c.handItem, 0, 9999, 1);
-	c.sign = int(c.sign, -1, 17, -1);
-	if (!(c.pose in POSE_NAMES)) c.pose = "walk";
-	if (!["none", "carry", "drink"].includes(c.hand)) c.hand = "none";
-	if (!["none", ...Object.keys(GESTURE_NAMES)].includes(c.gesture)) c.gesture = "none";
-	c.move = !!c.move;
-	c.wave = !!c.wave;
-	return c;
-}
-
 function loadState() {
 	try {
 		const raw = localStorage.getItem(STORE_KEY);
@@ -196,22 +170,6 @@ const el = {
 	size: $("#size"),
 	value: $("#avatar-value"),
 	valueLabel: $("#avatar-value-label"),
-	clipTitle: $("#clip-title"),
-	moveRow: $("#move-row"),
-	move: $("#move"),
-	tileFrames: $("#tile-frames"),
-	wave: $("#wave"),
-	signOn: $("#sign-on"),
-	sign: $("#sign"),
-	signField: $("#sign-field"),
-	handItem: $("#hand-item"),
-	handField: $("#hand-item-field"),
-	layNote: $("#lay-note"),
-	gesture: $("#gesture"),
-	head: $("#head"),
-	frames: $("#frames"),
-	framesSeconds: $("#frames-seconds"),
-	compass: $("#compass"),
 	canvas: $("#canvas"),
 	stage: $("#stage"),
 	status: $("#status"),
@@ -231,177 +189,23 @@ const el = {
 };
 const ctx = el.canvas.getContext("2d");
 
-/* Build the compass buttons once. */
-const compassGrid = document.createElement("div");
-compassGrid.className = "compass-grid";
-for (const row of COMPASS) {
-	for (const dir of row) {
-		if (dir === null) {
-			const c = document.createElement("span");
-			c.className = "center";
-			c.id = "compass-center";
-			compassGrid.append(c);
-			continue;
-		}
-		const b = document.createElement("button");
-		b.type = "button";
-		b.dataset.dir = dir;
-		b.setAttribute("aria-label", `Face ${DIR_NAMES[dir]} (direction ${dir})`);
-		b.title = `${DIR_NAMES[dir]} (${dir})`;
-		// Arrow points right at 0 degrees. Direction 1 is right, each step is 45 degrees.
-		b.innerHTML = `<svg class="icon" viewBox="0 0 24 24" style="transform:rotate(${(dir - 1) * 45}deg)"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>`;
-		compassGrid.append(b);
-	}
-}
-el.compass.append(compassGrid);
-
 for (const [key, p] of Object.entries(PRESETS)) {
 	el.preset.append(new Option(p.label, key));
 }
-/* ---------- Hand item search box ----------
- * A combobox: type part of a name or an ID ("rose", "#1000", "1000") and pick
- * from the list with the mouse, or with the arrow keys and Enter.
- * Escape or leaving the box keeps the item that was there before.
- */
-const handList = $("#hand-list");
-/** Text shown in the box for an item ID. */
-const handLabel = (id) => (HAND_ITEM_BY_ID.has(id) ? `${handItemName(id)} (#${id})` : `Hand item #${id}`);
-/** Items sorted by name, drinkable ones marked. */
-const HAND_SORTED = [...HAND_ITEMS]
-	.map(([id, , use]) => ({ id, name: handItemName(id), drink: use !== null }))
-	.sort((a, b) => a.name.localeCompare(b.name));
-let handActive = -1;
-let handMatches = [];
-
-/** Items that match the typed text. Names that start with it come first. */
-function handFilter(text) {
-	const q = text.trim().toLowerCase().replace(/^#/, "");
-	if (!q) return HAND_SORTED;
-	const byId = /^\d+$/.test(q);
-	const starts = [], contains = [];
-	for (const it of HAND_SORTED) {
-		const n = it.name.toLowerCase();
-		if ((byId && String(it.id).startsWith(q)) || n.startsWith(q)) starts.push(it);
-		else if (!byId && n.includes(q)) contains.push(it);
-	}
-	// An exact ID goes to the top.
-	const exact = byId ? starts.findIndex((it) => String(it.id) === q) : -1;
-	if (exact > 0) starts.unshift(starts.splice(exact, 1)[0]);
-	return starts.concat(contains);
-}
-
-function handOpen(text) {
-	handMatches = handFilter(text);
-	handActive = handMatches.length ? 0 : -1;
-	handList.innerHTML = "";
-	if (!handMatches.length) {
-		const li = document.createElement("li");
-		li.className = "combo-empty";
-		li.textContent = "No hand item matches.";
-		handList.append(li);
-	}
-	handMatches.forEach((it, i) => {
-		const li = document.createElement("li");
-		li.id = `hand-opt-${it.id}`;
-		li.setAttribute("role", "option");
-		li.dataset.index = i;
-		const name = document.createElement("span");
-		name.textContent = it.name;
-		const meta = document.createElement("span");
-		meta.className = "combo-meta";
-		meta.textContent = `#${it.id}${it.drink ? " · drink" : ""}`;
-		li.append(name, meta);
-		handList.append(li);
-	});
-	handList.hidden = false;
-	el.handItem.setAttribute("aria-expanded", "true");
-	handMark();
-}
-
-function handClose() {
-	handList.hidden = true;
-	el.handItem.setAttribute("aria-expanded", "false");
-	el.handItem.removeAttribute("aria-activedescendant");
-}
-
-/** Mark the active option and keep it in view. */
-function handMark() {
-	handList.querySelectorAll("[role=option]").forEach((li) => {
-		const on = +li.dataset.index === handActive;
-		li.setAttribute("aria-selected", String(on));
-		if (on) {
-			el.handItem.setAttribute("aria-activedescendant", li.id);
-			li.scrollIntoView({ block: "nearest" });
-		}
-	});
-}
-
-function handPick(i) {
-	const it = handMatches[i];
-	if (!it) return;
-	clip().handItem = it.id;
-	el.handItem.value = handLabel(it.id);
-	handClose();
-	changed(true);
-}
-
-el.handItem.addEventListener("focus", () => {
-	el.handItem.select();
-	handOpen("");
-});
-el.handItem.addEventListener("input", () => handOpen(el.handItem.value));
-el.handItem.addEventListener("keydown", (e) => {
-	if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-		e.preventDefault();
-		if (handList.hidden) return handOpen(el.handItem.value);
-		const n = handMatches.length;
-		if (!n) return;
-		handActive = (handActive + (e.key === "ArrowDown" ? 1 : -1) + n) % n;
-		handMark();
-	} else if (e.key === "Enter") {
-		e.preventDefault();
-		if (!handList.hidden && handActive >= 0) handPick(handActive);
-	} else if (e.key === "Escape") {
-		el.handItem.value = handLabel(clip().handItem);
-		handClose();
-	}
-});
-el.handItem.addEventListener("blur", () => {
-	// Leaving without a pick keeps the item that was there before.
-	el.handItem.value = handLabel(clip().handItem);
-	handClose();
-});
-// A press anywhere outside the box closes the list. Some presses (for
-// example on a clip grip) do not move the focus, so blur alone is not enough.
-document.addEventListener("pointerdown", (e) => {
-	if (handList.hidden || e.target.closest(".combo")) return;
-	el.handItem.value = handLabel(clip().handItem);
-	handClose();
-});
-// pointerdown (not click) so the pick happens before the input loses focus.
-handList.addEventListener("pointerdown", (e) => {
-	const li = e.target.closest("[role=option]");
-	if (!li) return;
-	e.preventDefault();
-	handPick(+li.dataset.index);
-});
-
-for (const [id, name] of Object.entries(SIGNS)) {
-	el.sign.append(new Option(/^\d+$/.test(name) ? `Number ${name}` : name, id));
-}
 const CUSTOM_NOTE = "Your own timeline. Clips play from left to right, and the GIF loops back to the first clip.";
 
-/* ---------- State <-> form ---------- */
-const clip = () => state.clips[state.selected];
+/* The clip form and the timeline. The editor changes state.clips and state.selected. */
+const editor = new ClipEditor({
+	form: $("#clip-form"),
+	timeline: el.timeline,
+	prefix: "one",
+	getFps: () => state.fps,
+	onChange: (rebuild) => changed(rebuild),
+});
 
+/* ---------- State <-> form ---------- */
 function avatarSource() {
 	return { ...state.avatar, value: state.avatar.value.trim() };
-}
-
-/** @param {PageClip} c @returns {Clip} */
-function toEngineClip(c) {
-	const turn = c.pose === "lay" ? 0 : c.headTurn;
-	return { ...c, head: (c.body + turn + 8) % 8 };
 }
 
 function writeForm() {
@@ -417,188 +221,11 @@ function writeForm() {
 	el.zoom.value = state.zoom;
 	el.bg.value = state.bg;
 	el.stage.style.background = state.bg || "";
-
-	const c = clip();
-	el.clipTitle.textContent = `Clip ${state.selected + 1} of ${state.clips.length}`;
-	document.querySelector(`input[name=pose][value=${c.pose}]`).checked = true;
-	el.move.checked = c.move;
-	el.tileFrames.value = String(c.tileFrames);
-	// Walk and Lay can move. A moving Lay is a roll on the floor.
-	const canMove = c.pose === "walk" || c.pose === "lay";
-	el.move.disabled = el.tileFrames.disabled = !canMove;
-	el.moveRow.setAttribute("aria-disabled", String(!canMove));
-
-	const lay = c.pose === "lay";
-	el.layNote.hidden = !lay;
-	el.wave.checked = c.wave;
-	el.wave.disabled = lay;
-	for (const r of document.querySelectorAll("input[name=hand]")) {
-		r.checked = c.hand === r.value;
-		r.disabled = lay;
-	}
-	el.signOn.checked = c.sign >= 0;
-	el.signOn.disabled = lay;
-	// Do not overwrite the box while someone types in it.
-	if (document.activeElement !== el.handItem) el.handItem.value = handLabel(c.handItem);
-	el.handField.hidden = c.hand === "none" || lay;
-	el.sign.value = c.sign < 0 ? 11 : c.sign;
 	el.preset.value = state.preset || "";
 	el.presetNote.textContent = PRESETS[state.preset]?.note ?? CUSTOM_NOTE;
-	el.signField.hidden = c.sign < 0 || lay;
-
-	el.gesture.value = c.gesture;
-	el.head.value = c.headTurn === 0 ? "same" : String(c.headTurn);
-	el.head.disabled = lay;
-	el.frames.value = c.frames;
-	el.framesSeconds.textContent = `(${c.frames} frames = ${(c.frames / state.fps).toFixed(2)} s)`;
-
-	for (const b of compassGrid.querySelectorAll("button")) {
-		b.setAttribute("aria-pressed", String(+b.dataset.dir === c.body));
-	}
-	$("#compass-center").textContent = c.body;
-
-	el.clipLeft ??= $("#clip-left");
-	el.clipRight ??= $("#clip-right");
-	el.clipDelete ??= $("#clip-delete");
-	el.clipLeft.disabled = state.selected === 0;
-	el.clipRight.disabled = state.selected === state.clips.length - 1;
-	el.clipDelete.disabled = state.clips.length === 1;
-
-	renderTimeline();
 }
 
-/** One line that says what a clip does. */
-function clipSummary(c) {
-	const parts = [POSE_NAMES[c.pose]];
-	if (c.pose !== "lay") {
-		if (c.wave) parts.push("wave");
-		if (c.hand !== "none") parts.push(`${c.hand} ${handItemName(c.handItem).toLowerCase()}`);
-		if (c.sign >= 0) parts.push(`sign ${SIGNS[c.sign] ?? c.sign}`);
-	}
-	if (GESTURE_NAMES[c.gesture]) parts.push(GESTURE_NAMES[c.gesture]);
-	if (c.pose === "lay" && c.move) parts[0] = "Roll";
-	return parts.join(" + ");
-}
-
-function renderTimeline() {
-	el.timeline.innerHTML = "";
-	state.clips.forEach((c, i) => {
-		// A card is a list item with a select button and a drag grip.
-		const item = document.createElement("div");
-		item.className = "clip-item";
-		item.setAttribute("role", "listitem");
-		item.dataset.index = i;
-		const b = document.createElement("button");
-		b.type = "button";
-		b.className = "clip-card";
-		b.setAttribute("aria-current", String(i === state.selected));
-		b.innerHTML = `<b>Clip ${i + 1}</b><span></span><span class="hint">${c.frames} frames · faces ${DIR_NAMES[c.body]}${c.pose === "walk" && c.move ? " · moves" : ""}</span><i class="bar"></i>`;
-		b.querySelector("span").textContent = clipSummary(c);
-		b.addEventListener("click", () => {
-			state.selected = i;
-			changed(false);
-		});
-		const grip = document.createElement("span");
-		grip.className = "clip-grip";
-		grip.title = "Drag to move this clip";
-		grip.setAttribute("aria-hidden", "true");
-		grip.innerHTML = `<svg class="icon" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></svg>`;
-		grip.addEventListener("pointerdown", (e) => startClipDrag(e, item, i));
-		item.append(b, grip);
-		el.timeline.append(item);
-	});
-	const add = document.createElement("button");
-	add.type = "button";
-	add.className = "clip-card add";
-	add.innerHTML = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add clip`;
-	add.addEventListener("click", () => {
-		// A new clip starts from the last clip, so the action continues.
-		const last = state.clips[state.clips.length - 1];
-		state.clips.push(newClip({ ...structuredClone(last) }));
-		state.selected = state.clips.length - 1;
-		changed(true);
-		add.previousElementSibling?.scrollIntoView({ block: "nearest", inline: "nearest" });
-	});
-	el.timeline.append(add);
-}
-
-/* ---------- Drag to reorder clips ----------
- * Drag a card by its grip. A line shows where the clip will go. Near the
- * edges of the timeline, the timeline scrolls. The arrow buttons in the clip
- * panel do the same with a keyboard.
- */
-let clipDrag = null;
-
-/** Index the dragged clip goes to, from the pointer x position. */
-function clipDropIndex(x) {
-	const items = [...el.timeline.querySelectorAll(".clip-item:not(.dragging)")];
-	let to = 0;
-	for (const it of items) {
-		const r = it.getBoundingClientRect();
-		if (x > r.left + r.width / 2) to++;
-	}
-	return to;
-}
-
-function startClipDrag(e, item, from) {
-	if (e.button !== 0 || state.clips.length < 2) return;
-	e.preventDefault();
-	e.target.setPointerCapture?.(e.pointerId);
-	const r = item.getBoundingClientRect();
-	clipDrag = { item, from, to: from, startX: e.clientX, offsetX: e.clientX - r.left, raf: 0, x: e.clientX };
-	item.classList.add("dragging");
-	el.timeline.classList.add("is-dragging");
-	const move = (ev) => {
-		clipDrag.x = ev.clientX;
-		item.style.transform = `translateX(${ev.clientX - clipDrag.startX}px)`;
-		clipDrag.to = clipDropIndex(ev.clientX);
-		el.timeline.querySelectorAll(".clip-item").forEach((it) => it.classList.remove("drop-before", "drop-after"));
-		const rest = [...el.timeline.querySelectorAll(".clip-item:not(.dragging)")];
-		if (rest[clipDrag.to]) rest[clipDrag.to].classList.add("drop-before");
-		else rest[rest.length - 1]?.classList.add("drop-after");
-	};
-	// Scroll the timeline while the pointer is near one of its edges.
-	const autoScroll = () => {
-		if (!clipDrag) return;
-		const tr = el.timeline.getBoundingClientRect();
-		const edge = 40;
-		if (clipDrag.x < tr.left + edge) el.timeline.scrollLeft -= 8;
-		else if (clipDrag.x > tr.right - edge) el.timeline.scrollLeft += 8;
-		clipDrag.raf = requestAnimationFrame(autoScroll);
-	};
-	clipDrag.raf = requestAnimationFrame(autoScroll);
-	const end = () => {
-		window.removeEventListener("pointermove", move);
-		window.removeEventListener("pointerup", end);
-		window.removeEventListener("pointercancel", end);
-		cancelAnimationFrame(clipDrag.raf);
-		const { from: f, to } = clipDrag;
-		clipDrag = null;
-		el.timeline.classList.remove("is-dragging");
-		if (to !== f) moveClipTo(f, to);
-		else renderTimeline();
-	};
-	window.addEventListener("pointermove", move);
-	window.addEventListener("pointerup", end);
-	window.addEventListener("pointercancel", end);
-}
-
-/** Move a clip from one place to another. The selected clip stays selected. */
-function moveClipTo(from, to) {
-	const selected = state.clips[state.selected];
-	const [c] = state.clips.splice(from, 1);
-	state.clips.splice(to, 0, c);
-	state.selected = state.clips.indexOf(selected);
-	changed(true);
-}
-
-/** Clamp a number input to an integer range. */
-const intIn = (v, min, max, fallback) => {
-	const n = Math.round(Number(v));
-	return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
-};
-
-function readForm(target) {
+function readAvatar() {
 	const a = state.avatar;
 	a.hotel = el.hotel.value;
 	a.size = el.size.value;
@@ -609,70 +236,26 @@ function readForm(target) {
 	} else {
 		a.value = el.value.value;
 	}
-
 	state.fps = +el.fps.value;
 	state.zoom = +el.zoom.value;
 	state.bg = el.bg.value;
-
-	const c = clip();
-	c.pose = document.querySelector("input[name=pose]:checked").value;
-	c.move = el.move.checked;
-	c.tileFrames = +el.tileFrames.value;
-	c.wave = el.wave.checked;
-	if (target?.name === "hand") {
-		// Carry and drink use the same hand, so only one can be on.
-		c.hand = target.checked ? target.value : "none";
-	}
-	c.sign = el.signOn.checked ? intIn(el.sign.value, 0, 17, 11) : -1;
-	c.gesture = el.gesture.value;
-	c.headTurn = el.head.value === "same" ? 0 : +el.head.value;
-	c.frames = intIn(el.frames.value, 1, 240, c.frames);
 }
 
 $(".side").addEventListener("input", (e) => {
-	// The hand item box changes the clip only when an item is picked.
-	if (e.target === el.handItem) return;
-	// Wait for the user to stop typing a name before new image requests.
-	readForm(e.target);
-	// A new avatar keeps the example. Only clip edits make the timeline your own.
-	const avatarField = [el.hotel, el.size, el.value].includes(e.target) || e.target.name === "mode";
-	changed(true, e.target === el.value ? 600 : 150, avatarField);
+	// The clip editor handles its own fields.
+	if (e.target.closest("#clip-form")) return;
+	readAvatar();
+	// A new avatar keeps the example. Wait for the user to stop typing a name.
+	changed(true, e.target === el.value ? 600 : 150, true);
 });
 el.value.addEventListener("change", () => changed(true, 0, true));
 for (const s of [el.fps, el.zoom, el.bg]) {
 	s.addEventListener("change", () => {
-		readForm();
+		readAvatar();
 		changed(false);
+		editor.render();
 		resizeCanvas();
 	});
-}
-
-compassGrid.addEventListener("click", (e) => {
-	const b = e.target.closest("button[data-dir]");
-	if (!b) return;
-	clip().body = +b.dataset.dir;
-	changed(true);
-});
-
-$("#clip-left").addEventListener("click", () => moveClip(-1));
-$("#clip-right").addEventListener("click", () => moveClip(1));
-$("#clip-copy").addEventListener("click", () => {
-	state.clips.splice(state.selected + 1, 0, newClip(structuredClone(clip())));
-	state.selected++;
-	changed(true);
-});
-$("#clip-delete").addEventListener("click", () => {
-	if (state.clips.length === 1) return;
-	state.clips.splice(state.selected, 1);
-	state.selected = Math.min(state.selected, state.clips.length - 1);
-	changed(true);
-});
-function moveClip(step) {
-	const i = state.selected, j = i + step;
-	if (j < 0 || j >= state.clips.length) return;
-	[state.clips[i], state.clips[j]] = [state.clips[j], state.clips[i]];
-	state.selected = j;
-	changed(true);
 }
 
 el.preset.addEventListener("change", () => {
@@ -682,8 +265,8 @@ el.preset.addEventListener("change", () => {
 	state.selected = 0;
 	state.preset = el.preset.value;
 	changed(true, 150, true);
+	editor.render();
 });
-
 /* ---------- Preview ---------- */
 /** @type {{ frames: PlannedFrame[], imgs: HTMLImageElement[], box: ReturnType<typeof stageBox> } | null} */
 let built = null;
@@ -766,16 +349,9 @@ function draw() {
 	drawFrame(ctx, f, built.imgs[cur], built.box, state.bg || null, state.zoom);
 	el.scrub.value = cur;
 	// Show progress on the clip card that plays now.
-	const cards = el.timeline.querySelectorAll(".clip-card:not(.add)");
 	let start = 0;
 	for (let i = 0; i < f.clipIndex; i++) start += state.clips[i]?.frames ?? 0;
-	cards.forEach((card, i) => {
-		const bar = card.querySelector(".bar");
-		if (!bar) return;
-		bar.style.width = i === f.clipIndex
-			? `${((cur - start + 1) / (state.clips[i]?.frames || 1)) * 100}%`
-			: "0";
-	});
+	editor.showProgress(f.clipIndex, (cur - start + 1) / (state.clips[f.clipIndex]?.frames || 1));
 }
 
 let last = 0;
@@ -842,4 +418,5 @@ el.gif.addEventListener("click", async () => {
 
 /* ---------- Start ---------- */
 writeForm();
+editor.setModel(state);
 building = rebuildFrames();

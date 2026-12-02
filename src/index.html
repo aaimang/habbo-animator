@@ -102,92 +102,8 @@
 				<input id="avatar-value" autocomplete="off" spellcheck="false">
 			</div>
 
-			<div class="clip-head">
-				<h2 id="clip-title">Clip 1</h2>
-				<div class="icon-row">
-					<button type="button" class="btn btn-icon" id="clip-left" aria-label="Move clip earlier" title="Move earlier"><svg class="icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
-					<button type="button" class="btn btn-icon" id="clip-right" aria-label="Move clip later" title="Move later"><svg class="icon" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
-					<button type="button" class="btn btn-icon" id="clip-copy" aria-label="Duplicate clip" title="Duplicate"><svg class="icon" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></svg></button>
-					<button type="button" class="btn btn-icon btn-danger" id="clip-delete" aria-label="Delete clip" title="Delete"><svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
-				</div>
-			</div>
-
-			<fieldset class="chips" id="pose">
-				<legend>Pose</legend>
-				<label class="chip"><input type="radio" name="pose" value="stand"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M12 7v7m0 0-3 7m3-7 3 7M8 11h8"/></svg>Stand</label>
-				<label class="chip"><input type="radio" name="pose" value="walk"><svg class="icon" viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="m9 21 3-7 3 3v4M7 11l4-4 4 3 3 1"/></svg>Walk</label>
-				<label class="chip"><input type="radio" name="pose" value="sit"><svg class="icon" viewBox="0 0 24 24"><circle cx="9" cy="5" r="2"/><path d="M9 7v7h7v6M5 20v-6"/></svg>Sit</label>
-				<label class="chip"><input type="radio" name="pose" value="lay"><svg class="icon" viewBox="0 0 24 24"><circle cx="5" cy="13" r="2"/><path d="M8 14h13M3 18h18"/></svg>Lay</label>
-			</fieldset>
-
-			<div class="move-row" id="move-row">
-				<label class="switch"><input type="checkbox" id="move"> Move across the stage (walk, or roll when lying)</label>
-				<div class="field field-inline">
-					<label for="tile-frames">Speed</label>
-					<select id="tile-frames">
-						<option value="2">Fast</option>
-						<option value="4">Normal</option>
-						<option value="6">Slow</option>
-						<option value="8">Very slow</option>
-					</select>
-				</div>
-			</div>
-
-			<fieldset class="chips" id="actions">
-				<legend>Add actions <span class="hint">(mix any of them)</span></legend>
-				<label class="chip"><input type="checkbox" id="wave"><svg class="icon" viewBox="0 0 24 24"><path d="M7 11V5a2 2 0 0 1 4 0v5m0-1V4a2 2 0 0 1 4 0v6m0-3a2 2 0 0 1 4 0v7a7 7 0 0 1-14 0v-2"/></svg>Wave</label>
-				<label class="chip"><input type="checkbox" name="hand" value="carry"><svg class="icon" viewBox="0 0 24 24"><path d="M6 8h12l-2 13H8zM9 8V4h6v4"/></svg>Carry</label>
-				<label class="chip"><input type="checkbox" name="hand" value="drink"><svg class="icon" viewBox="0 0 24 24"><path d="M7 4h10l-1 16H8zM7 9h10"/></svg>Drink</label>
-				<label class="chip"><input type="checkbox" id="sign-on"><svg class="icon" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="10" rx="1"/><path d="M12 13v8"/></svg>Sign</label>
-			</fieldset>
-			<p class="hint" id="lay-note" hidden>The imager does not draw wave, hand items or signs when the avatar lays.</p>
-
-			<div class="field-row">
-				<div class="field" id="hand-item-field">
-					<label for="hand-item">Hand item <span class="hint">(type a name or #ID)</span></label>
-					<div class="combo">
-						<input id="hand-item" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="hand-list" autocomplete="off" spellcheck="false" placeholder="for example: coffee, rose, #1000">
-						<ul id="hand-list" class="combo-list" role="listbox" aria-label="Hand items" hidden></ul>
-					</div>
-				</div>
-				<div class="field" id="sign-field">
-					<label for="sign">Sign</label>
-					<select id="sign"></select>
-				</div>
-			</div>
-
-			<div class="field">
-				<label for="gesture">Face</label>
-				<select id="gesture">
-					<option value="none">Normal</option>
-					<option value="sml">Smile</option>
-					<option value="sad">Sad</option>
-					<option value="agr">Angry</option>
-					<option value="srp">Surprised</option>
-					<option value="spk">Talk</option>
-					<option value="eyb">Eyes closed</option>
-				</select>
-			</div>
-
-			<div class="dir-row">
-				<fieldset class="compass" id="compass">
-					<legend>Body direction</legend>
-					<!-- Buttons are made by app.js in screen layout. -->
-				</fieldset>
-				<div class="field">
-					<label for="head">Head direction</label>
-					<select id="head">
-						<option value="same">Same as body</option>
-						<option value="-1">Turn left</option>
-						<option value="1">Turn right</option>
-					</select>
-				</div>
-			</div>
-
-			<div class="field">
-				<label for="frames">Length <span class="hint" id="frames-seconds"></span></label>
-				<input id="frames" type="number" min="1" max="240" inputmode="numeric">
-			</div>
+			<!-- Clip form: built by lib/clip-editor.js -->
+			<div class="clip-form" id="clip-form"></div>
 		</section>
 
 		<!-- Preview -->
@@ -297,6 +213,7 @@
 	<script src="lib/hand-items.js"></script>
 	<script src="lib/clip-renderer.js"></script>
 	<script src="lib/clip-helpers.js"></script>
+	<script src="lib/clip-editor.js"></script>
 	<script src="static/app.js"></script>
 </body>
 

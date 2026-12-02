@@ -128,7 +128,10 @@ function renderActors() {
 					<svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
 				</button>
 			</div>
-			<p class="hint actor-meta"></p>
+			<div class="actor-actions">
+				<p class="hint actor-meta"></p>
+				<button type="button" class="btn" data-act="edit"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>Edit actions</button>
+			</div>
 			<div class="field-row">
 				<div class="field">
 					<label>Look up by</label>
@@ -157,6 +160,7 @@ function renderActors() {
 		nameInput.placeholder = `Avatar ${i + 1}`;
 		li.querySelector("[data-act=remove]").setAttribute("aria-label", `Remove ${a.name || `avatar ${i + 1}`}`);
 		li.querySelector(".actor-meta").textContent = `${actorFrames(a)} frames · ${a.clips.length} clips`;
+		li.querySelector("[data-act=edit]").setAttribute("aria-label", `Edit actions of ${a.name || `avatar ${i + 1}`}`);
 		const id = `actor-${i}`;
 		const labels = li.querySelectorAll(".field-row label, .field-row + .field label");
 		const mode = li.querySelector("[data-field=mode]");
@@ -186,6 +190,7 @@ ui.actors.addEventListener("input", (e) => {
 		// A new name changes no frames: save it and update the remove button label only.
 		a.name = e.target.value.slice(0, 40);
 		li.querySelector("[data-act=remove]").setAttribute("aria-label", `Remove ${a.name || "this avatar"}`);
+		li.querySelector("[data-act=edit]").setAttribute("aria-label", `Edit actions of ${a.name || "this avatar"}`);
 		saveScene();
 		return;
 	}
@@ -205,6 +210,11 @@ ui.actors.addEventListener("input", (e) => {
 	sceneChanged(true, f === "value" ? 600 : 200, false);
 });
 ui.actors.addEventListener("click", (e) => {
+	const edit = e.target.closest("[data-act=edit]");
+	if (edit) {
+		openActorEditor(+edit.closest(".actor-card").dataset.index);
+		return;
+	}
 	const b = e.target.closest("[data-act=remove]");
 	if (!b) return;
 	if (scene.actors.length === 1) {
@@ -215,6 +225,80 @@ ui.actors.addEventListener("click", (e) => {
 	scene.example = "";
 	sceneChanged(true, 0, true);
 });
+
+/* ---------- Edit the actions of one avatar ----------
+ * "Edit actions" puts the shared clip editor (lib/clip-editor.js) in place of
+ * the scene panel. The preview still plays the whole scene, so actions can be
+ * timed against the other avatars. "Done" shows the avatar list again.
+ */
+const actorEditorPanel = q("#actor-editor");
+const scenePanel = q("#scene-panel");
+let editing = -1;
+
+const actorEditor = new ClipEditor({
+	form: q("#actor-clip-form"),
+	timeline: q("#actor-timeline"),
+	prefix: "actor",
+	getFps: () => scene.fps,
+	onChange: (rebuild) => {
+		if (!rebuild) return;
+		// An edit makes the scene your own, no longer the example.
+		scene.example = "";
+		sceneChanged(true, 150, false);
+		updateActorEditorInfo();
+	},
+});
+
+function updateActorEditorInfo() {
+	const a = scene.actors[editing];
+	if (!a) return;
+	const own = actorFrames(a);
+	const longest = Math.max(...scene.actors.map(actorFrames));
+	let text = `${own} frames (${(own / scene.fps).toFixed(1)} s). The scene is ${longest} frames long.`;
+	if (own < longest) {
+		text += ` This avatar keeps its last pose for the last ${longest - own} frames.`;
+	} else {
+		const shortest = Math.min(...scene.actors.map(actorFrames));
+		if (shortest < own) text += ` This avatar is the longest: shorter avatars keep their last pose until it ends.`;
+	}
+	q("#actor-editor-info").textContent = text;
+}
+
+function openActorEditor(i) {
+	const a = scene.actors[i];
+	if (!a) return;
+	editing = i;
+	q("#h-actor-editor").textContent = `Actions of ${a.name || `avatar ${i + 1}`}`;
+	actorEditor.setModel(a);
+	updateActorEditorInfo();
+	scenePanel.hidden = true;
+	actorEditorPanel.hidden = false;
+	actorEditorPanel.scrollIntoView({ block: "nearest" });
+	q("#actor-editor-done").focus();
+}
+
+function closeActorEditor() {
+	const i = editing;
+	editing = -1;
+	actorEditorPanel.hidden = true;
+	scenePanel.hidden = false;
+	// The cards show new frame and clip counts.
+	writeSceneForm();
+	ui.actors.querySelectorAll("[data-act=edit]")[i]?.focus();
+}
+q("#actor-editor-done").addEventListener("click", closeActorEditor);
+
+/** Progress bar on the clip that the edited avatar plays now. */
+function showActorProgress() {
+	if (editing < 0) return;
+	const clips = scene.actors[editing]?.clips;
+	if (!clips) return;
+	let j = Math.min(sCur, actorFrames(scene.actors[editing]) - 1);
+	for (let k = 0; k < clips.length; k++) {
+		if (j < clips[k].frames) return actorEditor.showProgress(k, (j + 1) / clips[k].frames);
+		j -= clips[k].frames;
+	}
+}
 
 ui.example.addEventListener("change", () => {
 	if (!SCENES[ui.example.value]) return;
@@ -358,6 +442,7 @@ function drawSceneNow() {
 	if (!sBuilt?.box) return;
 	drawScene(sctx, sBuilt.plan, sBuilt.imgs, sCur, sBuilt.box, sceneLook());
 	ui.scrub.value = sCur;
+	showActorProgress();
 }
 
 let sLast = 0;
