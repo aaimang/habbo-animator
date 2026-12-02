@@ -8,6 +8,10 @@
  */
 
 const STORE_KEY = "habbo-animator:v1";
+/** GIF canvas shapes: "fit" follows the animation, "square" pads it to a square. */
+const SHAPES = ["fit", "square"];
+/** Show the square hint when the animation is this many times wider than it is tall. */
+const WIDE_RATIO = 1.5;
 const MAX_TOTAL_FRAMES = 600;
 const DEFAULT_FIGURE = "hr-893-61.hd-180-1.ch-215-96.lg-280-93.sh-290-101.ha-1013-1423";
 
@@ -331,6 +335,7 @@ function defaultState() {
 		fps: 8,
 		zoom: 2,
 		bg: "",
+		shape: "fit",
 		selected: 0,
 		preset: "hello",
 		clips: structuredClone(PRESETS.hello.clips),
@@ -347,6 +352,7 @@ function loadState() {
 		if (!(s.preset in PRESETS)) s.preset = "";
 		// Saved colours from an older palette are not in the menu any more.
 		if (![...document.querySelectorAll("#bg option")].some((o) => o.value === s.bg)) s.bg = "";
+		if (!SHAPES.includes(s.shape)) s.shape = "fit";
 		return s;
 	} catch {
 		return defaultState();
@@ -385,6 +391,8 @@ const el = {
 	fps: $("#fps"),
 	zoom: $("#zoom"),
 	bg: $("#bg"),
+	shape: $("#shape"),
+	shapeHint: $("#shape-hint"),
 	timeline: $("#timeline"),
 	preset: $("#preset"),
 	presetNote: $("#preset-note"),
@@ -427,6 +435,7 @@ function writeForm() {
 	el.fps.value = state.fps;
 	el.zoom.value = state.zoom;
 	el.bg.value = state.bg;
+	el.shape.value = state.shape;
 	el.stage.style.background = state.bg || "";
 	el.preset.value = state.preset || "";
 	el.presetNote.textContent = PRESETS[state.preset]?.note ?? CUSTOM_NOTE;
@@ -446,6 +455,7 @@ function readAvatar() {
 	state.fps = +el.fps.value;
 	state.zoom = +el.zoom.value;
 	state.bg = el.bg.value;
+	state.shape = el.shape.value;
 }
 
 $(".side").addEventListener("input", (e) => {
@@ -456,7 +466,7 @@ $(".side").addEventListener("input", (e) => {
 	changed(true, e.target === el.value ? 600 : 150, true);
 });
 el.value.addEventListener("change", () => changed(true, 0, true));
-for (const s of [el.fps, el.zoom, el.bg]) {
+for (const s of [el.fps, el.zoom, el.bg, el.shape]) {
 	s.addEventListener("change", () => {
 		readAvatar();
 		changed(false);
@@ -534,17 +544,37 @@ async function rebuildFrames() {
 	}
 }
 
+/** The box the preview and the GIF use: the fit box, or the fit box padded to a square. */
+function outBox() {
+	return state.shape === "square" ? squareBox(built.box) : built.box;
+}
+
+/** Tell the user when a square adds much empty space (a long left/right walk). */
+function updateShapeHint() {
+	const { width, height } = built.box;
+	const wide = state.shape === "square" && width >= height * WIDE_RATIO;
+	el.shapeHint.hidden = !wide;
+	if (wide) {
+		el.shapeHint.textContent =
+			"This animation is wide, so the square has a lot of empty space above and below. " +
+			"Use a shorter walk for a tighter square.";
+	}
+}
+
 function updateInfo() {
 	if (!built) return;
 	const n = built.frames.length;
-	const w = built.box.width * state.zoom, h = built.box.height * state.zoom;
+	const box = outBox();
+	const w = box.width * state.zoom, h = box.height * state.zoom;
 	setStatus(`${n} frames · ${(n / state.fps).toFixed(1)} s · GIF size ${w} × ${h} px`);
+	updateShapeHint();
 }
 
 function resizeCanvas() {
 	if (!built) return;
-	el.canvas.width = built.box.width * state.zoom;
-	el.canvas.height = built.box.height * state.zoom;
+	const box = outBox();
+	el.canvas.width = box.width * state.zoom;
+	el.canvas.height = box.height * state.zoom;
 	el.stage.style.background = state.bg || "";
 	updateInfo();
 	draw();
@@ -553,7 +583,7 @@ function resizeCanvas() {
 function draw() {
 	if (!built) return;
 	const f = built.frames[cur];
-	drawFrame(ctx, f, built.imgs[cur], built.box, state.bg || null, state.zoom);
+	drawFrame(ctx, f, built.imgs[cur], outBox(), state.bg || null, state.zoom);
 	el.scrub.value = cur;
 	// Show progress on the clip card that plays now.
 	let start = 0;
@@ -601,6 +631,7 @@ el.gif.addEventListener("click", async () => {
 			fps: state.fps,
 			background: state.bg || null,
 			zoom: state.zoom,
+			square: state.shape === "square",
 		});
 		const url = URL.createObjectURL(blob);
 		const name = (state.avatar.mode === "user" ? state.avatar.value.trim() : "avatar")

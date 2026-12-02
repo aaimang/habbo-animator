@@ -273,6 +273,23 @@ function stageBox(frames, imgs, pad = 8) {
 }
 
 /**
+ * Pad a stage box to a square. The longer side stays the same and the shorter
+ * side gets equal empty space on both ends, so nothing is cut off. A long walk
+ * therefore gives a big square with much empty space.
+ * @param {{ width: number, height: number, ox: number, oy: number }} box From stageBox.
+ * @returns {{ width: number, height: number, ox: number, oy: number }}
+ */
+function squareBox(box) {
+	const side = Math.max(box.width, box.height);
+	return {
+		width: side,
+		height: side,
+		ox: box.ox + Math.floor((side - box.width) / 2),
+		oy: box.oy + Math.floor((side - box.height) / 2),
+	};
+}
+
+/**
  * Draw one frame on a canvas.
  * @param {CanvasRenderingContext2D} ctx
  * @param {PlannedFrame} frame
@@ -306,10 +323,12 @@ function drawFrame(ctx, frame, img, box, background, zoom = 1) {
  * @param {number} opts.fps Frames per second.
  * @param {string|null} opts.background CSS colour, or null for transparent.
  * @param {number} opts.zoom Whole-number pixel zoom (1-4).
+ * @param {boolean} [opts.square] Pad the GIF to a square (see squareBox).
  * @returns {Blob}
  */
-function renderGif(frames, imgs, { fps, background, zoom }) {
-	const box = stageBox(frames, imgs);
+function renderGif(frames, imgs, { fps, background, zoom, square = false }) {
+	const fit = stageBox(frames, imgs);
+	const box = square ? squareBox(fit) : fit;
 	const canvas = document.createElement("canvas");
 	canvas.width = box.width * zoom;
 	canvas.height = box.height * zoom;
