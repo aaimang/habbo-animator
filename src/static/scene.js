@@ -21,8 +21,9 @@ function exampleState(key) {
 		hotel: "com",
 		fps: 8,
 		zoom: 2,
-		bg: "#669BBC",
-		floor: "tiles",
+		// A scene can set its own background and floor (lib/scene-examples.js).
+		bg: SCENES[key].bg ?? "#669BBC",
+		floor: SCENES[key].floor ?? "tiles",
 		size: "n",
 		actors: structuredClone(SCENES[key].actors),
 	};
@@ -450,9 +451,12 @@ function showActorProgress() {
 ui.example.addEventListener("change", () => {
 	lastActor = -1;
 	if (!SCENES[ui.example.value]) return;
-	const keep = { fps: scene.fps, zoom: scene.zoom, bg: scene.bg, floor: scene.floor, size: scene.size, hotel: scene.hotel };
+	const ex = SCENES[ui.example.value];
+	// Keep the page settings, except a background or floor that the scene sets itself.
+	const keep = { fps: scene.fps, zoom: scene.zoom, bg: ex.bg ?? scene.bg, floor: ex.floor ?? scene.floor, size: scene.size, hotel: scene.hotel };
 	Object.assign(scene, exampleState(ui.example.value), keep);
 	sceneChanged(true, 0, true);
+	resizeSceneCanvas();
 });
 ui.hotel.addEventListener("change", () => {
 	scene.hotel = ui.hotel.value;
