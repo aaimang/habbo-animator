@@ -133,6 +133,18 @@
 				</div>
 			</div>
 			<p class="hint" id="example-note"></p>
+			<div class="preset-row">
+				<button type="button" class="btn" id="preset-save" data-tip="Save all avatars in this scene as a .json preset file. Open it later to get the same avatars and clips back.">
+					<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/></svg>
+					Save to file
+				</button>
+				<button type="button" class="btn" id="preset-open" data-tip="Open a .json preset file that you saved before">
+					<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M5 21h14"/></svg>
+					Open file
+				</button>
+				<input type="file" id="preset-input" accept=".json,application/json" hidden>
+				<p class="hint preset-msg" id="preset-msg" role="status" aria-live="polite"></p>
+			</div>
 
 			<div class="field">
 				<label for="hotel">Hotel for Habbo names</label>
@@ -210,6 +222,7 @@
 	<script src="lib/clip-renderer.js"></script>
 	<script src="lib/clip-helpers.js"></script>
 	<script src="lib/clip-editor.js"></script>
+	<script src="lib/preset-file.js"></script>
 	<script src="lib/scene-renderer.js"></script>
 	<script src="lib/scene-examples.js"></script>
 	<script src="static/scene.js"></script>

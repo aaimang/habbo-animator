@@ -52,6 +52,7 @@
 				<a href="#group">Group scene</a>
 				<a href="#examples-group">Group examples</a>
 				<a href="#wardrobe">Wardrobe</a>
+				<a href="#preset-files">Preset files</a>
 				<a href="#install">Install as an app</a>
 				<a href="#tips">Tips for natural motion</a>
 				<a href="#problems">Problems</a>
@@ -193,6 +194,43 @@
 				<li><b>Move the button.</b> Drag the hanger button up, down or to the other side. It goes to the nearest side of the window. With a keyboard, focus the button and use the arrow keys, or click the four-arrow button in the wardrobe.</li>
 			</ol>
 			<p class="hint">The wardrobe keeps up to 40 looks in this browser on this device. It saves only the figure codes, not images. A private window, or clearing the data of this site, removes the looks.</p>
+		</section>
+
+		<section class="panel" id="preset-files" aria-labelledby="h-preset-files">
+			<h2 id="h-preset-files">Preset files: save your work as JSON</h2>
+			<p>A preset file keeps everything that you need to make the same GIF again. It is a <code>.json</code> file on your device. You can keep it, send it to a friend, or open it in another browser.</p>
+			<ol class="steps">
+				<li><b>Save.</b> On the One avatar page, click <em>Save to file</em> under <em>Timeline</em>. On the Group scene page, click <em>Save to file</em> under <em>Scene</em>. The browser saves the file to your downloads, for example <code>habbo-animator-wedding-2026-12-03.json</code>.</li>
+				<li><b>Open.</b> Click <em>Open file</em> and select a preset file. On the One avatar page, the file replaces your avatar and timeline. On the Group scene page, a scene file replaces the scene.</li>
+				<li><b>Mix the pages.</b> Open a One avatar file on the Group scene page to add that avatar to the scene. It goes to a free tile. A group scene file with more than one avatar opens only on the Group scene page.</li>
+				<li><b>Change it, then save again.</b> After you open a file, the page works as usual. Your changes stay in this browser. To keep them in the file, click <em>Save to file</em> again.</li>
+			</ol>
+			<dl class="terms">
+				<dt>What a file keeps</dt>
+				<dd>The GIF settings (hotel, avatar size, speed, GIF zoom, background, and floor or shape). For each avatar: its name, its look (Habbo name or figure code), its start tile, and its clips in order.</dd>
+				<dt>What each clip keeps</dt>
+				<dd>The length in frames, the pose, <em>Travel across the floor</em> and its speed, the body and head direction, the face, wave, the hand item and if the avatar carries or drinks it, and the sign.</dd>
+				<dt>What a file does not keep</dt>
+				<dd>The avatar images and the GIF. The page gets the images from Habbo again when you open the file. A Habbo name shows the outfit that the avatar wears now, so use a figure code to keep an outfit.</dd>
+			</dl>
+			<p>You can read and change a file in any text editor. One clip looks like this:</p>
+			<pre><code>{
+  "does": "Stand + carry pink balloon + smile",
+  "frames": 20,
+  "seconds": 2.5,
+  "pose": "stand",
+  "move": false,
+  "tileFrames": 4,
+  "body": 5,
+  "headTurn": 0,
+  "face": "sml",
+  "wave": false,
+  "hand": "carry",
+  "handItem": 1057,
+  "handItemName": "Pink Balloon",
+  "sign": -1
+}</code></pre>
+			<p class="hint"><code>does</code>, <code>seconds</code> and <code>handItemName</code> are only notes for people. The page reads the other values. <code>body</code> is a direction from 0 to 7, <code>headTurn</code> is -1, 0 or 1, and <code>sign</code> is -1 for no sign. A wrong value goes back to its default when you open the file.</p>
 		</section>
 
 		<section class="panel" id="install" aria-labelledby="h-install">

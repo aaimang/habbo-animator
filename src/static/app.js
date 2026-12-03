@@ -484,6 +484,44 @@ el.preset.addEventListener("change", () => {
 	changed(true, 150, true);
 	editor.render();
 });
+/* ---------- Preset file (lib/preset-file.js) ---------- */
+bindPresetButtons({
+	save: $("#preset-save"),
+	open: $("#preset-open"),
+	input: $("#preset-input"),
+	msg: $("#preset-msg"),
+	build: () => buildPreset({
+		kind: "avatar",
+		name: PRESETS[state.preset]?.label ?? "My timeline",
+		settings: { hotel: state.avatar.hotel, size: state.avatar.size, fps: state.fps, zoom: state.zoom, bg: state.bg, shape: state.shape },
+		actors: [{ name: "Your avatar", mode: state.avatar.mode, value: state.avatar.value.trim(), clips: state.clips }],
+	}),
+	apply(p, fileName) {
+		if (p.actors.length > 1) {
+			throw new Error(`It is a group scene with ${p.actors.length} avatars. Open it on the Group scene page.`);
+		}
+		const a = p.actors[0];
+		const s = p.settings;
+		state.avatar = {
+			hotel: presetOption(el.hotel, s.hotel, state.avatar.hotel),
+			size: presetOption(el.size, s.size, state.avatar.size),
+			mode: a.mode,
+			value: a.value || (a.mode === "figure" ? DEFAULT_FIGURE : ""),
+		};
+		state.fps = +presetOption(el.fps, s.fps, state.fps);
+		state.zoom = +presetOption(el.zoom, s.zoom, state.zoom);
+		state.bg = presetOption(el.bg, s.bg, state.bg);
+		state.shape = presetOption(el.shape, s.shape, state.shape);
+		state.clips = a.clips;
+		state.selected = 0;
+		state.preset = "";
+		changed(true, 0, false);
+		editor.render();
+		resizeCanvas();
+		return `Opened "${fileName}": ${a.clips.length} clips.`;
+	},
+});
+
 /* ---------- Wardrobe (static/wardrobe.js) ---------- */
 window.WARDROBE_HOST = {
 	targets: () => ["Your avatar"],
