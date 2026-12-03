@@ -2,11 +2,13 @@
  * Example group scenes for the Group scene page.
  *
  * Tiles: x grows down-right (direction 2), y grows down-left (direction 4).
- * Scenes are 48 to 64 frames at 8 fps. In most scenes every actor ends
+ * Scenes are 48 to 80 frames at 8 fps. In most scenes every actor ends
  * where it starts, so the GIF loops with no jump. Some scenes tell a story
  * that ends in another place (Welcome party, Farewell, Running race,
  * Football tackle, the agency scenes, Wedding, Musical chairs, Café queue,
  * Dance-off), and the GIF starts again.
+ * A scene can set its own background (bg) and floor ("tiles" or "" for no
+ * floor). Choosing that scene sets them; other scenes keep the page settings.
  * Needs lib/clip-helpers.js first.
  */
 
@@ -25,6 +27,13 @@ const FIGURES = {
 	whiteCoat: "hr-893-31.hd-180-1.ch-215-92.lg-280-92.sh-290-92",
 	whiteTeeBlackPants: "hr-802-40.hd-180-3.ch-215-1408.lg-280-110.sh-290-110",
 	redDress: "hr-515-61.hd-600-1.ch-635-73.lg-716-73-62.sh-735-73",
+	/* Winter hats: ha-3461 Santa hat, ha-5677 bobble beanie, ha-4039 bear-ear beanie, ha-6225 penguin hat. */
+	santaHat: "hr-893-61.hd-180-1.ch-215-96.lg-280-93.sh-290-101.ha-3461",
+	bobbleBeanie: "hr-893-31.hd-180-1.ch-215-110.lg-280-110.sh-290-110.ha-5677-1338",
+	bearBeanie: "hr-515-33.hd-600-1.ch-635-82.lg-716-110-62.sh-735-110.ha-4039-71-71",
+	penguinHatDress: "hr-515-61.hd-600-1.ch-635-73.lg-716-73-62.sh-735-73.ha-6225-96-92",
+	blondBobble: "hr-893-31.hd-180-8.ch-215-73.lg-280-82.sh-290-91.ha-5677-1338",
+	penguinHatWhite: "hr-802-40.hd-180-3.ch-215-62.lg-280-110.sh-290-62.ha-6225-96-92",
 };
 
 /** Habbo hand item IDs used by the scenes (names from lib/hand-items.js). */
@@ -48,7 +57,20 @@ const ITEM = {
 	football: 1101,
 	notebook: 1087, // Note Book
 	pinkBalloon: 1057,
+	hotChocolate: 15,
+	luxuryCocoa: 149, // Luxury Hot Chocolate
+	carrot: 3,
+	camera: 20,
+	gingerbread: 84, // Ginger Bread Man
+	marshmallow: 165, // Marshmallow on a Stick
+	candle: 1027,
 };
+
+/** Hold or drink a hand item, as clip options. */
+const carry = (id, o = {}) => ({ hand: "carry", handItem: id, ...o });
+const sip = (id, o = {}) => ({ hand: "drink", handItem: id, ...o });
+/** Slide on the belly, fast like a sled: the Lay pose moving at 2 frames per tile. */
+const slide = (body, frames, o = {}) => newClip({ pose: "lay", move: true, body, frames, tileFrames: 2, ...o });
 
 /** A run around a 6 x 6 tile square: 12 frames per side at 2 frames per tile. */
 const RUN_SQUARE = [[2, 12], [4, 12], [6, 12], [0, 12]];
@@ -1160,5 +1182,234 @@ const SCENES = {
 				],
 			},
 		],
+	},
+	"snow-day": {
+		label: "Snow day",
+		note: "Two friends have a snowball fight. One puts a carrot nose on a snowman while a friend pats it. One runs a lap and drinks hot chocolate, one makes a snow angel.",
+		bg: "#669BBC",
+		floor: "tiles",
+		actors: [
+			{
+				name: "Snowman builder", mode: "figure", value: FIGURES.santaHat, tile: [2, 4],
+				clips: [
+					stand(3, 12, carry(ITEM.carrot, { gesture: "sml" })),
+					stand(3, 8, carry(ITEM.carrot, { wave: true, gesture: "sml" })),
+					blink("stand", 3),
+					stand(3, 11, { gesture: "sml" }),
+					stand(3, 8, { gesture: "spk", headTurn: 1 }),
+					stand(3, 8, { wave: true, gesture: "sml" }),
+					stand(3, 16, { gesture: "sml" }),
+				],
+			},
+			{
+				name: "Snow patter", mode: "figure", value: FIGURES.blondBobble, tile: [4, 5],
+				clips: [
+					sit(6, 12, { gesture: "sml" }),
+					sit(6, 8, { wave: true, gesture: "sml" }),
+					sit(6, 8, { gesture: "srp" }),
+					blink("sit", 6),
+					sit(6, 15, { wave: true, gesture: "sml" }),
+					sit(6, 20, { gesture: "sml" }),
+				],
+			},
+			{
+				// Throw (wave), get hit (surprised), throw again, then a smiley sign.
+				name: "Snowball thrower", mode: "figure", value: FIGURES.bearBeanie, tile: [0, 0],
+				clips: [
+					stand(1, 6, { gesture: "agr" }),
+					stand(1, 6, { wave: true, gesture: "agr" }),
+					stand(1, 6, { gesture: "sml" }),
+					stand(1, 6, { gesture: "srp" }),
+					stand(1, 4, { gesture: "sad" }),
+					stand(1, 6, { gesture: "agr" }),
+					stand(1, 6, { wave: true, gesture: "agr" }),
+					stand(1, 8, { gesture: "sml" }),
+					stand(1, 16, { gesture: "sml", sign: 15 }),
+				],
+			},
+			{
+				name: "Snowball catcher", mode: "figure", value: FIGURES.penguinHatDress, tile: [2, -2],
+				clips: [
+					stand(5, 12, { gesture: "sml" }),
+					stand(5, 6, { gesture: "srp" }),
+					stand(5, 6, { wave: true, gesture: "agr" }),
+					stand(5, 6, { gesture: "sml" }),
+					stand(5, 8, { gesture: "srp" }),
+					stand(5, 6, { wave: true, gesture: "agr" }),
+					stand(5, 4, { gesture: "sml" }),
+					stand(5, 16, { gesture: "sml", sign: 15 }),
+				],
+			},
+			{
+				name: "Lap runner", mode: "figure", value: FIGURES.penguinHatWhite, tile: [5, -3],
+				clips: [
+					...[2, 4, 6, 0].map((d) => run(d, 8, { gesture: "sml" })),
+					stand(3, 12, sip(ITEM.hotChocolate)),
+					stand(3, 8, carry(ITEM.hotChocolate, { gesture: "sml" })),
+					blink("stand", 3, carry(ITEM.hotChocolate)),
+					stand(3, 11, carry(ITEM.hotChocolate, { gesture: "sml" })),
+				],
+			},
+			{
+				// Snow angel: lie down, roll a little, roll back.
+				name: "Snow angel", mode: "figure", value: FIGURES.bobbleBeanie, tile: [-2, 6],
+				clips: [
+					lie(2, 10, { gesture: "sml" }),
+					lie(2, 2, { gesture: "eyb" }),
+					...roll(2, 8, ["eyb", "sml", "srp", "sml"]),
+					lie(2, 6, { gesture: "sml" }),
+					...roll(6, 8, ["eyb", "sml", "srp", "sml"]),
+					lie(2, 14, { gesture: "sml" }),
+					lie(2, 2, { gesture: "eyb" }),
+					lie(2, 14, { gesture: "sml" }),
+				],
+			},
+		],
+	},
+	"sledding": {
+		label: "Sledding down the hill",
+		note: "Three friends take turns: sit down, slide down the hill on the belly, cheer and walk back up. A fan and a photographer wait at the bottom.",
+		bg: "#ffffff",
+		floor: "tiles",
+		actors: [
+			// 80 frames each. Each sledder waits its turn, so the slides follow one another.
+			...[[0, 0, FIGURES.santaHat, "Sledder 1"], [8, 1, FIGURES.bearBeanie, "Sledder 2"], [16, 2, FIGURES.blondBobble, "Sledder 3"]].map(([wait, lane, value, name]) => ({
+				name, mode: "figure", value, tile: [0, lane],
+				clips: [
+					...(wait ? [stand(2, wait, { gesture: "sml" })] : []),
+					sit(2, 4, { gesture: "sml" }),
+					slide(2, 12, { gesture: "srp" }),
+					lie(2, 4, { gesture: "sml" }),
+					stand(2, 6, { wave: true, gesture: "sml" }),
+					walk(6, 24, { gesture: "sml" }),
+					stand(2, 30 - wait, { gesture: "sml" }),
+				],
+			})),
+			{
+				name: "Photographer", mode: "figure", value: FIGURES.penguinHatWhite, tile: [8, -1],
+				clips: [
+					stand(4, 16, carry(ITEM.camera, { gesture: "sml" })),
+					stand(4, 6, carry(ITEM.camera, { gesture: "srp" })),
+					stand(4, 18, carry(ITEM.camera, { gesture: "sml" })),
+					blink("stand", 4, carry(ITEM.camera)),
+					stand(4, 15, carry(ITEM.camera, { gesture: "sml" })),
+					stand(4, 8, carry(ITEM.camera, { gesture: "spk" })),
+					stand(4, 16, carry(ITEM.camera, { gesture: "sml" })),
+				],
+			},
+			{
+				name: "Fan", mode: "figure", value: FIGURES.penguinHatDress, tile: [8, 3],
+				clips: [
+					stand(6, 16, { gesture: "sml" }),
+					stand(6, 8, { wave: true, gesture: "srp" }),
+					stand(6, 8, { wave: true, gesture: "sml" }),
+					stand(6, 8, { wave: true, gesture: "sml", sign: 13 }),
+					stand(6, 16, { gesture: "sml" }),
+					blink("stand", 6),
+					stand(6, 23, { gesture: "sml" }),
+				],
+			},
+			{
+				name: "Hot chocolate", mode: "figure", value: FIGURES.bobbleBeanie, tile: [-2, 1],
+				clips: [
+					stand(2, 12, carry(ITEM.luxuryCocoa, { gesture: "sml" })),
+					stand(2, 12, sip(ITEM.luxuryCocoa)),
+					stand(2, 16, carry(ITEM.luxuryCocoa, { gesture: "spk" })),
+					blink("stand", 2, carry(ITEM.luxuryCocoa)),
+					stand(2, 15, carry(ITEM.luxuryCocoa, { gesture: "sml" })),
+					stand(2, 12, sip(ITEM.luxuryCocoa)),
+					stand(2, 12, carry(ITEM.luxuryCocoa, { gesture: "sml" })),
+				],
+			},
+		],
+	},
+	"cocoa-night": {
+		label: "Cocoa night",
+		note: "Four friends sit in a circle with hot chocolate, a marshmallow and a candle. One brings a present and shows a heart, one brings a gingerbread man.",
+		bg: "#003049",
+		floor: "tiles",
+		actors: [
+			// The circle is around tile [3, 3].
+			{
+				name: "Cocoa friend 1", mode: "figure", value: FIGURES.santaHat, tile: [1, 3],
+				clips: [
+					sit(2, 12, sip(ITEM.hotChocolate)), sit(2, 12, carry(ITEM.hotChocolate, { gesture: "sml" })),
+					blink("sit", 2, carry(ITEM.hotChocolate)), sit(2, 11, carry(ITEM.hotChocolate, { gesture: "spk" })),
+					sit(2, 12, sip(ITEM.hotChocolate)), sit(2, 24, carry(ITEM.hotChocolate, { gesture: "sml" })),
+				],
+			},
+			{
+				name: "Cocoa friend 2", mode: "figure", value: FIGURES.penguinHatDress, tile: [5, 3],
+				clips: [
+					sit(6, 8, carry(ITEM.marshmallow, { gesture: "sml" })), sit(6, 12, carry(ITEM.marshmallow, { gesture: "spk" })),
+					sit(6, 12, carry(ITEM.marshmallow, { gesture: "sml" })), blink("sit", 6, carry(ITEM.marshmallow)),
+					sit(6, 15, carry(ITEM.marshmallow, { gesture: "sml", wave: true })), sit(6, 24, carry(ITEM.marshmallow, { gesture: "sml" })),
+				],
+			},
+			{
+				name: "Cocoa friend 3", mode: "figure", value: FIGURES.blondBobble, tile: [3, 1],
+				clips: [
+					sit(4, 16, sip(ITEM.luxuryCocoa)), sit(4, 12, carry(ITEM.luxuryCocoa, { gesture: "sml" })),
+					sit(4, 8, carry(ITEM.luxuryCocoa, { gesture: "srp" })), blink("sit", 4, carry(ITEM.luxuryCocoa)),
+					sit(4, 11, carry(ITEM.luxuryCocoa, { gesture: "sml" })), sit(4, 24, sip(ITEM.luxuryCocoa)),
+				],
+			},
+			{
+				name: "Cocoa friend 4", mode: "figure", value: FIGURES.penguinHatWhite, tile: [3, 5],
+				clips: [
+					sit(0, 12, carry(ITEM.candle, { gesture: "sml" })), sit(0, 16, carry(ITEM.candle, { gesture: "spk" })),
+					blink("sit", 0, carry(ITEM.candle)), sit(0, 15, carry(ITEM.candle, { gesture: "sml" })),
+					sit(0, 12, carry(ITEM.candle, { gesture: "sml", headTurn: 1 })), sit(0, 16, carry(ITEM.candle, { gesture: "sml" })),
+				],
+			},
+			{
+				name: "Present bringer", mode: "figure", value: FIGURES.bearBeanie, tile: [3, -3],
+				clips: [
+					walk(4, 12, carry(ITEM.present, { gesture: "sml" })),
+					stand(4, 8, carry(ITEM.present, { gesture: "spk" })),
+					stand(4, 8, carry(ITEM.present, { wave: true, gesture: "sml" })),
+					stand(4, 8, { sign: 11, gesture: "sml" }),
+					stand(4, 12, { gesture: "sml" }),
+					walk(0, 12, { gesture: "sml" }),
+					stand(4, 12, { gesture: "sml" }),
+				],
+			},
+			{
+				name: "Gingerbread baker", mode: "figure", value: FIGURES.bobbleBeanie, tile: [8, 5],
+				clips: [
+					stand(6, 16, carry(ITEM.gingerbread, { gesture: "sml" })),
+					walk(6, 8, carry(ITEM.gingerbread, { gesture: "sml" })),
+					stand(6, 12, carry(ITEM.gingerbread, { gesture: "spk" })),
+					stand(6, 8, carry(ITEM.gingerbread, { wave: true, gesture: "sml" })),
+					walk(2, 8, carry(ITEM.gingerbread, { gesture: "sml" })),
+					stand(6, 20, carry(ITEM.gingerbread, { gesture: "sml" })),
+				],
+			},
+		],
+	},
+	"wave-and-split": {
+		label: "Wave and split",
+		note: "Six friends stand in a row and wave. The three on the left walk left, the three on the right walk right, then all walk back and face you.",
+		bg: "#669BBC",
+		// No floor: a floor under a sideways walk grows into a very large diamond.
+		floor: "",
+		// Tiles [i, -i] are on one screen row, one tile apart. 64 frames each.
+		actors: [FIGURES.santaHat, FIGURES.bearBeanie, FIGURES.blondBobble, FIGURES.penguinHatDress, FIGURES.penguinHatWhite, FIGURES.bobbleBeanie].map((value, i) => {
+			const away = i < 3 ? 5 : 1;
+			const back = away === 5 ? 1 : 5;
+			return {
+				name: `${i < 3 ? "Left" : "Right"} ${i < 3 ? i + 1 : i - 2}`, mode: "figure", value, tile: [i, -i],
+				clips: [
+					stand(3, 8, { gesture: "sml" }),
+					stand(3, 12, { wave: true, gesture: "sml" }),
+					stand(away, 4, { gesture: "sml" }),
+					walk(away, 12, { gesture: "sml" }),
+					stand(away, 8, { gesture: "sml" }),
+					stand(back, 4, { gesture: "sml" }),
+					walk(back, 12, { gesture: "sml" }),
+					stand(3, 4, { gesture: "sml" }),
+				],
+			};
+		}),
 	},
 };
