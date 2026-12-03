@@ -19,7 +19,7 @@ const PRESET_VERSION = 1;
 /** Larger files are refused before they are read: a real preset is a few kB. */
 const PRESET_MAX_BYTES = 512 * 1024;
 /** More avatars or clips than this in one file is not a real preset. */
-const PRESET_MAX_ACTORS = 8;
+const PRESET_MAX_ACTORS = 10;
 const PRESET_MAX_CLIPS = 600;
 /** Same rule as the wardrobe: a figure code has only letters, digits, dots and hyphens. */
 const PRESET_FIGURE_RE = /^[A-Za-z0-9.-]+$/;
