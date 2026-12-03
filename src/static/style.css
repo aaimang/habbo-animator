@@ -529,9 +529,10 @@ legend { padding: 0; margin-bottom: var(--space-2); }
 .add-row { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 .add-row .btn { font-size: var(--text-sm); }
 
-/* Guide page */
+/* Guide page. Same width as the tool pages: it fills the screen up to
+   1280px, and text fills each panel with no gap on the right. */
 .guide {
-	max-width: 960px;
+	max-width: 1280px;
 	margin: 0 auto;
 	padding: var(--space-5) var(--space-4);
 	display: flex; flex-direction: column;
@@ -539,7 +540,6 @@ legend { padding: 0; margin-bottom: var(--space-2); }
 }
 .guide h1 { font-size: var(--text-xl); }
 @media (min-width: 900px) { .guide h1 { font-size: 2rem; } .guide { padding: var(--space-6) var(--space-5); } }
-.guide p, .guide li, .guide dd { max-width: 70ch; }
 .guide p { margin: 0; }
 .guide code {
 	font: 600 var(--text-sm) ui-monospace, Menlo, monospace;
@@ -1096,7 +1096,6 @@ html { -webkit-tap-highlight-color: transparent; }
 /* Guide: a short JSON example. It scrolls inside its box on a narrow screen. */
 .guide pre {
 	margin: 0;
-	max-width: 70ch;
 	overflow-x: auto;
 	background: var(--c-cream);
 	border: 2px solid var(--c-ink);
@@ -1127,3 +1126,17 @@ html { -webkit-tap-highlight-color: transparent; }
 	text-transform: uppercase;
 	text-align: center;
 }
+
+/* ---------- Guide: section headings stay on screen (static/guide.js) ---------- */
+/* Each heading sticks under the top bar while its section scrolls by. The next
+   section's heading pushes it away, because a sticky item stays inside its
+   own section. guide.js sets --guide-sticky-top to the top bar height when the
+   top bar is sticky (wide screens), and to 0 when it is not (phones). */
+.guide > section.panel > h2 {
+	position: sticky;
+	top: calc(max(var(--guide-sticky-top, 0px), var(--safe-t)) + var(--space-2));
+	z-index: 6;
+	box-shadow: var(--shadow-sm);
+}
+/* A link to a section (#wardrobe) stops below the top bar, not under it. */
+.guide > section.panel { scroll-margin-top: calc(var(--guide-sticky-top, 0px) + var(--space-3)); }
