@@ -436,7 +436,7 @@ function writeForm() {
 	el.zoom.value = state.zoom;
 	el.bg.value = state.bg;
 	el.shape.value = state.shape;
-	el.stage.style.background = state.bg || "";
+	el.stage.style.background = backgroundBase(state.bg);
 	el.preset.value = state.preset || "";
 	el.presetNote.textContent = PRESETS[state.preset]?.note ?? CUSTOM_NOTE;
 }
@@ -630,7 +630,7 @@ function resizeCanvas() {
 	el.canvas.height = box.height * state.zoom;
 	// Lets the CSS draw a light edge, so the square is visible on the checker.
 	el.stage.dataset.shape = state.shape;
-	el.stage.style.background = state.bg || "";
+	el.stage.style.background = backgroundBase(state.bg);
 	updateInfo();
 	draw();
 }

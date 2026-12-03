@@ -170,7 +170,7 @@ function sceneBox(plan, imgs, withFloor, pad = 12) {
 
 /**
  * @typedef SceneLook
- * @property {string|null} background CSS colour, or null for transparent.
+ * @property {string|null} background Colour or texture key (lib/backgrounds.js), or null for transparent.
  * @property {{ a: string, b: string, line: string } | null} floor Tile colours, or null for no floor.
  * @property {number} zoom Whole-number pixel zoom.
  */
@@ -189,10 +189,7 @@ function drawScene(ctx, plan, imgs, i, box, look) {
 	const c = ctx.canvas;
 	ctx.imageSmoothingEnabled = false;
 	ctx.clearRect(0, 0, c.width, c.height);
-	if (look.background) {
-		ctx.fillStyle = look.background;
-		ctx.fillRect(0, 0, c.width, c.height);
-	}
+	paintBackground(ctx, look.background, z, { x: box.ox * z, y: box.oy * z, scale: s });
 	if (look.floor) {
 		const f = plan.floor;
 		ctx.lineWidth = z;

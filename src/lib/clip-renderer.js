@@ -295,17 +295,14 @@ function squareBox(box) {
  * @param {PlannedFrame} frame
  * @param {HTMLImageElement} img
  * @param {{ ox: number, oy: number }} box
- * @param {string|null} background CSS colour, or null for transparent.
+ * @param {string|null} background Colour or texture key (lib/backgrounds.js), or null for transparent.
  * @param {number} zoom Whole-number pixel zoom.
  */
 function drawFrame(ctx, frame, img, box, background, zoom = 1) {
 	const c = ctx.canvas;
 	ctx.imageSmoothingEnabled = false;
 	ctx.clearRect(0, 0, c.width, c.height);
-	if (background) {
-		ctx.fillStyle = background;
-		ctx.fillRect(0, 0, c.width, c.height);
-	}
+	paintBackground(ctx, background, zoom);
 	ctx.drawImage(
 		img,
 		Math.round(frame.x + imageOffset(img)[0] + box.ox) * zoom,
@@ -321,7 +318,7 @@ function drawFrame(ctx, frame, img, box, background, zoom = 1) {
  * @param {HTMLImageElement[]} imgs
  * @param {object} opts
  * @param {number} opts.fps Frames per second.
- * @param {string|null} opts.background CSS colour, or null for transparent.
+ * @param {string|null} opts.background Colour or texture key (lib/backgrounds.js), or null for transparent.
  * @param {number} opts.zoom Whole-number pixel zoom (1-4).
  * @param {boolean} [opts.square] Pad the GIF to a square (see squareBox).
  * @returns {Blob}

@@ -29,6 +29,7 @@ const SHELL = [
 	"static/wardrobe.js",
 	"static/pwa.js",
 	"lib/gif-encoder.js",
+	"lib/backgrounds.js",
 	"lib/hand-items.js",
 	"lib/clip-renderer.js",
 	"lib/clip-helpers.js",
