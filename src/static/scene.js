@@ -508,6 +508,48 @@ q("#add-idle").addEventListener("click", () => {
 	sceneChanged(true, 0, true);
 });
 
+/* ---------- Preset file (lib/preset-file.js) ---------- */
+bindPresetButtons({
+	save: q("#preset-save"),
+	open: q("#preset-open"),
+	input: q("#preset-input"),
+	msg: q("#preset-msg"),
+	build: () => buildPreset({
+		kind: "scene",
+		name: SCENES[scene.example]?.label ?? "My scene",
+		settings: { hotel: scene.hotel, size: scene.size, fps: scene.fps, zoom: scene.zoom, bg: scene.bg, floor: scene.floor },
+		actors: scene.actors.map((a) => ({ name: a.name, mode: a.mode, value: a.value.trim(), tile: a.tile, clips: a.clips })),
+	}),
+	apply(p, fileName) {
+		lastActor = -1;
+		// A One avatar file adds one avatar to this scene; a scene file replaces the scene.
+		if (p.kind === "avatar") {
+			if (scene.actors.length >= MAX_ACTORS) {
+				throw new Error(`The scene has ${MAX_ACTORS} avatars already. Remove one first.`);
+			}
+			const a = p.actors[0];
+			scene.actors.push({ ...a, name: a.name === "Your avatar" ? "My timeline" : a.name, tile: freeTile() });
+			scene.example = "";
+			sceneChanged(true, 0, true);
+			return `Added the avatar from "${fileName}" (${a.clips.length} clips) to the scene.`;
+		}
+		const s = p.settings;
+		scene.hotel = presetOption(ui.hotel, s.hotel, scene.hotel);
+		scene.size = presetOption(ui.size, s.size, scene.size);
+		scene.fps = +presetOption(ui.fps, s.fps, scene.fps);
+		scene.zoom = +presetOption(ui.zoom, s.zoom, scene.zoom);
+		scene.bg = presetOption(ui.bg, s.bg, scene.bg);
+		scene.floor = presetOption(ui.floor, s.floor, scene.floor);
+		scene.actors = [];
+		// Avatars with no start tile in the file get a free tile next to the others.
+		for (const a of p.actors) scene.actors.push({ ...a, tile: a.tile ?? freeTile() });
+		scene.example = "";
+		sceneChanged(true, 0, true);
+		resizeSceneCanvas();
+		return `Opened "${fileName}": ${p.actors.length} avatars.`;
+	},
+});
+
 /* ---------- Preview ---------- */
 let sBuilt = null;
 let sToken = 0;

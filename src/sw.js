@@ -33,6 +33,7 @@ const SHELL = [
 	"lib/clip-renderer.js",
 	"lib/clip-helpers.js",
 	"lib/clip-editor.js",
+	"lib/preset-file.js",
 	"lib/scene-renderer.js",
 	"lib/scene-examples.js",
 ];
