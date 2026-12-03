@@ -1126,3 +1126,17 @@ html { -webkit-tap-highlight-color: transparent; }
 	text-transform: uppercase;
 	text-align: center;
 }
+
+/* ---------- Guide: section headings stay on screen (static/guide.js) ---------- */
+/* Each heading sticks under the top bar while its section scrolls by. The next
+   section's heading pushes it away, because a sticky item stays inside its
+   own section. guide.js sets --guide-sticky-top to the top bar height when the
+   top bar is sticky (wide screens), and to 0 when it is not (phones). */
+.guide > section.panel > h2 {
+	position: sticky;
+	top: calc(max(var(--guide-sticky-top, 0px), var(--safe-t)) + var(--space-2));
+	z-index: 6;
+	box-shadow: var(--shadow-sm);
+}
+/* A link to a section (#wardrobe) stops below the top bar, not under it. */
+.guide > section.panel { scroll-margin-top: calc(var(--guide-sticky-top, 0px) + var(--space-3)); }

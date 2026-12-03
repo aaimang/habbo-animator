@@ -6,6 +6,9 @@
  *    rest. Without JavaScript all cards stay visible.
  * 2. A group scene preview gets larger on mouse hover (computers) or on a
  *    click or tap (all devices), so the small avatars are easy to see.
+ * 3. Section headings stick under the top bar while their section scrolls
+ *    by (CSS position: sticky). This sets --guide-sticky-top to the top bar
+ *    height, because the top bar is sticky only on wide screens.
  *
  * Limits: on a phone the card is already about as wide as the screen, so a
  * tap makes the preview only a little larger, or not at all.
@@ -14,6 +17,17 @@
 	const VISIBLE_ROWS = 3;
 	const MARGIN_PX = 12;
 	const MIN_ZOOM = 1.5;
+
+	/* ---------- 3. Sticky section headings ---------- */
+	const bar = document.querySelector(".topbar");
+	const setStickyTop = () => {
+		const sticky = bar && getComputedStyle(bar).position === "sticky";
+		// element.style is allowed by the page CSP; a style="" attribute is not.
+		document.documentElement.style.setProperty("--guide-sticky-top", sticky ? `${bar.offsetHeight}px` : "0px");
+	};
+	setStickyTop();
+	if (bar) new ResizeObserver(setStickyTop).observe(bar);
+	window.addEventListener("resize", setStickyTop);
 
 	/* ---------- 1. See more ---------- */
 	/** @type {(() => void)[]} */
