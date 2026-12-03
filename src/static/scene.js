@@ -134,7 +134,15 @@ function renderActors() {
 			</div>
 			<div class="actor-actions">
 				<p class="hint actor-meta"></p>
-				<button type="button" class="btn" data-act="edit" data-tip="Change what this avatar does"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>Edit actions</button>
+				<div class="actor-buttons">
+					<button type="button" class="btn btn-icon" data-act="copy" data-tip="Copy the actions of this avatar">
+						<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>
+					</button>
+					<button type="button" class="btn btn-icon" data-act="paste">
+						<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM9 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-3M9 13h6M9 17h4"/></svg>
+					</button>
+					<button type="button" class="btn" data-act="edit" data-tip="Change what this avatar does"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>Edit actions</button>
+				</div>
 			</div>
 			<div class="field-row">
 				<div class="field">
@@ -166,6 +174,8 @@ function renderActors() {
 		li.querySelector("[data-act=grip]").setAttribute("aria-label", `Move ${a.name || `avatar ${i + 1}`}, number ${i + 1} of ${scene.actors.length}. Use Arrow Up or Arrow Down`);
 		li.querySelector(".actor-meta").textContent = `${actorFrames(a)} frames · ${a.clips.length} clips`;
 		li.querySelector("[data-act=edit]").setAttribute("aria-label", `Edit actions of ${a.name || `avatar ${i + 1}`}`);
+		li.querySelector("[data-act=copy]").setAttribute("aria-label", `Copy the actions of ${a.name || `avatar ${i + 1}`}`);
+		setPasteButton(li.querySelector("[data-act=paste]"), a.name || `avatar ${i + 1}`);
 		const id = `actor-${i}`;
 		const labels = li.querySelectorAll(".field-row label, .field-row + .field label");
 		const mode = li.querySelector("[data-field=mode]");
@@ -353,7 +363,101 @@ window.WARDROBE_HOST = {
 	},
 };
 
+/* ---------- Copy and paste actions ----------
+ * Copy keeps one avatar's clips. Paste puts a copy of them on another avatar,
+ * so both do the same thing; then only the start tile or a few frames need a
+ * change. The copy stays for this browser tab (sessionStorage). A paste can
+ * be undone for UNDO_PASTE_MS.
+ */
+const COPY_KEY = "habbo-animator:scene:copied-actions";
+const UNDO_PASTE_MS = 20000;
+/** @type {{ from: string, clips: PageClip[] } | null} */
+let copiedActions = (() => {
+	try {
+		const c = JSON.parse(sessionStorage.getItem(COPY_KEY));
+		if (c && Array.isArray(c.clips) && c.clips.length) {
+			return { from: String(c.from ?? "an avatar").slice(0, 40), clips: c.clips.slice(0, 600).map((x) => cleanClip(newClip(x))) };
+		}
+	} catch {
+		// No copy, or bad data: start empty.
+	}
+	return null;
+})();
+const actorMsg = q("#actor-msg");
+let undoPasteTimer = 0;
+
+/** Paste button state and label for one card. */
+function setPasteButton(btn, name) {
+	btn.disabled = !copiedActions;
+	btn.dataset.tip = copiedActions
+		? `Paste the actions of ${copiedActions.from} here (${copiedActions.clips.length} clips). This replaces the actions of ${name}`
+		: "Copy the actions of an avatar first, then paste them here";
+	btn.setAttribute("aria-label", copiedActions ? `Paste the actions of ${copiedActions.from} on ${name}` : `Paste actions on ${name} (nothing copied yet)`);
+}
+
+/** Show a message under the avatar list, with an optional Undo button. */
+function showActorMsg(text, undo) {
+	clearTimeout(undoPasteTimer);
+	actorMsg.replaceChildren(document.createTextNode(text));
+	if (undo) {
+		const b = document.createElement("button");
+		b.type = "button";
+		b.className = "link-btn";
+		b.textContent = "Undo";
+		b.addEventListener("click", () => { undo(); showActorMsg("Paste undone."); });
+		actorMsg.append(" ", b);
+	}
+	actorMsg.hidden = false;
+	undoPasteTimer = setTimeout(() => { actorMsg.hidden = true; actorMsg.replaceChildren(); }, UNDO_PASTE_MS);
+}
+
+function copyActions(i) {
+	const a = scene.actors[i];
+	copiedActions = { from: a.name || `avatar ${i + 1}`, clips: structuredClone(a.clips) };
+	try { sessionStorage.setItem(COPY_KEY, JSON.stringify(copiedActions)); } catch { /* full: keep it in memory */ }
+	ui.actors.querySelectorAll(".actor-card").forEach((li) => {
+		const k = +li.dataset.index;
+		setPasteButton(li.querySelector("[data-act=paste]"), scene.actors[k].name || `avatar ${k + 1}`);
+	});
+	showActorMsg(`Copied ${a.clips.length} clips from ${copiedActions.from}. Click the paste button on another avatar.`);
+}
+
+function pasteActions(i) {
+	if (!copiedActions) return;
+	const a = scene.actors[i];
+	const before = a.clips;
+	a.clips = structuredClone(copiedActions.clips);
+	scene.example = "";
+	sceneChanged(true, 0, true);
+	flashActorCard(i);
+	showActorMsg(`Pasted ${a.clips.length} clips on ${a.name || `avatar ${i + 1}`}.`, () => {
+		// The avatar may have moved in the list since the paste: find it again.
+		if (!scene.actors.includes(a)) return;
+		a.clips = before;
+		sceneChanged(true, 0, true);
+	});
+}
+
+/** Flash a card for a moment, so the user sees which avatar changed. */
+function flashActorCard(i) {
+	const li = ui.actors.querySelector(`.actor-card[data-index="${i}"]`);
+	if (!li) return;
+	li.classList.remove("is-look-flash");
+	void li.offsetWidth;
+	li.classList.add("is-look-flash");
+}
+
 ui.actors.addEventListener("click", (e) => {
+	const copy = e.target.closest("[data-act=copy]");
+	if (copy) {
+		copyActions(+copy.closest(".actor-card").dataset.index);
+		return;
+	}
+	const paste = e.target.closest("[data-act=paste]");
+	if (paste) {
+		pasteActions(+paste.closest(".actor-card").dataset.index);
+		return;
+	}
 	const edit = e.target.closest("[data-act=edit]");
 	if (edit) {
 		openActorEditor(+edit.closest(".actor-card").dataset.index);
@@ -639,6 +743,7 @@ function resizeSceneCanvas() {
 function drawSceneNow() {
 	if (!sBuilt?.box) return;
 	drawScene(sctx, sBuilt.plan, sBuilt.imgs, sCur, sBuilt.box, sceneLook());
+	drawHoverTile();
 	ui.scrub.value = sCur;
 	showActorProgress();
 }
@@ -697,5 +802,85 @@ ui.gif.addEventListener("click", async () => {
 });
 
 /* ---------- Start ---------- */
+/* ---------- Tile coordinates ----------
+ * The Tiles button shows the x and y of the tile under the pointer (or under
+ * a tap on a touch screen), so a start tile is easy to choose. The tile gets
+ * a red outline in the preview only; the GIF does not show it.
+ */
+const TILES_KEY = "habbo-animator:scene:show-tiles";
+const tilesBtn = q("#btn-tiles");
+const tileTip = q("#tile-tip");
+let showTiles = localStorage.getItem(TILES_KEY) === "1";
+/** @type {[number, number] | null} */
+let hoverTile = null;
+
+/** The tile under a pointer event, or null. Tile centres are whole numbers. */
+function tileAt(e) {
+	if (!sBuilt?.box) return null;
+	const r = ui.canvas.getBoundingClientRect();
+	if (!r.width || !r.height) return null;
+	const z = scene.zoom, s = sBuilt.plan.scale;
+	// Canvas pixels may be scaled by CSS: go back to stage pixels, then to tiles.
+	const sx = ((e.clientX - r.left) * ui.canvas.width) / r.width / z - sBuilt.box.ox;
+	const sy = ((e.clientY - r.top) * ui.canvas.height) / r.height / z - sBuilt.box.oy;
+	const a = sx / (32 * s), b = sy / (16 * s); // a = x - y, b = x + y (see tileToScreen)
+	return [Math.round((a + b) / 2), Math.round((b - a) / 2)];
+}
+
+/** Red outline on the hovered tile (preview canvas only). */
+function drawHoverTile() {
+	if (!showTiles || !hoverTile || !sBuilt?.box) return;
+	const z = scene.zoom, s = sBuilt.plan.scale, box = sBuilt.box;
+	const [cx, cy] = tileToScreen(hoverTile[0], hoverTile[1], s);
+	const X = (cx + box.ox) * z, Y = (cy + box.oy) * z, w = 32 * s * z, h = 16 * s * z;
+	sctx.beginPath();
+	sctx.moveTo(X, Y - h);
+	sctx.lineTo(X + w, Y);
+	sctx.lineTo(X, Y + h);
+	sctx.lineTo(X - w, Y);
+	sctx.closePath();
+	sctx.fillStyle = "rgb(193 18 31 / 0.25)";
+	sctx.fill();
+	sctx.lineWidth = 2 * z;
+	sctx.strokeStyle = "#c1121f";
+	sctx.stroke();
+}
+
+/** Put the x, y label next to the pointer. */
+function showTileTip(e) {
+	const t = tileAt(e);
+	if (!t) return hideTileTip();
+	hoverTile = t;
+	const starts = scene.actors.filter((a) => a.tile[0] === t[0] && a.tile[1] === t[1]).map((a) => a.name || "an avatar");
+	tileTip.textContent = `x ${t[0]}, y ${t[1]}${starts.length ? ` · start of ${starts.join(", ")}` : ""}`;
+	const sr = ui.stage.getBoundingClientRect();
+	tileTip.hidden = false;
+	// element.style is allowed by the page CSP; a style="" attribute is not.
+	const left = Math.min(e.clientX - sr.left + ui.stage.scrollLeft + 14, ui.stage.scrollWidth - tileTip.offsetWidth - 4);
+	tileTip.style.left = `${Math.max(4, left)}px`;
+	tileTip.style.top = `${e.clientY - sr.top + ui.stage.scrollTop + 14}px`;
+	drawSceneNow();
+}
+
+function hideTileTip() {
+	hoverTile = null;
+	tileTip.hidden = true;
+	drawSceneNow();
+}
+
+function setShowTiles(on) {
+	showTiles = on;
+	tilesBtn.setAttribute("aria-pressed", String(on));
+	ui.stage.classList.toggle("show-tiles", on);
+	try { localStorage.setItem(TILES_KEY, on ? "1" : "0"); } catch { /* private mode: keep it for this page */ }
+	if (!on) hideTileTip();
+}
+
+tilesBtn.addEventListener("click", () => setShowTiles(!showTiles));
+ui.canvas.addEventListener("pointermove", (e) => { if (showTiles) showTileTip(e); });
+ui.canvas.addEventListener("pointerdown", (e) => { if (showTiles) showTileTip(e); });
+ui.canvas.addEventListener("pointerleave", (e) => { if (showTiles && e.pointerType !== "touch") hideTileTip(); });
+setShowTiles(showTiles);
+
 writeSceneForm();
 rebuildScene();

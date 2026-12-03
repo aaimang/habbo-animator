@@ -54,6 +54,7 @@
 			<h2 id="h-preview">Preview</h2>
 			<div class="stage" id="stage">
 				<canvas id="canvas" width="320" height="240" aria-label="Animated scene preview"></canvas>
+				<div class="tile-tip" id="tile-tip" hidden></div>
 			</div>
 			<p class="status" id="status" role="status">Loading…</p>
 			<div class="player">
@@ -62,6 +63,10 @@
 					<span>Pause</span>
 				</button>
 				<input type="range" id="scrub" min="0" max="0" value="0" aria-label="Frame">
+				<button type="button" class="btn" id="btn-tiles" aria-pressed="false" aria-label="Tile coordinates" data-tip="Show the x and y of the tile under the pointer, for the start tile of an avatar">
+					<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22 8.5 12 14 2 8.5zM2 8.5 12 14v7M22 8.5 12 14M2 8.5V15l10 6 10-6V8.5"/></svg>
+					<span>Tiles</span>
+				</button>
 			</div>
 			<div class="field-row field-row-3">
 				<div class="field">
@@ -166,6 +171,7 @@
 			<h3>Avatars in this scene</h3>
 			<p class="hint">Put your own Habbo name on any avatar. Its actions stay the same.</p>
 			<ol class="actor-list" id="actors"></ol>
+			<p class="hint actor-msg" id="actor-msg" role="status" hidden></p>
 
 			<div class="add-row">
 				<button type="button" class="btn" id="add-mine" data-tip="Add the timeline from the One avatar page as a new avatar">
