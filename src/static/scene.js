@@ -743,6 +743,7 @@ function resizeSceneCanvas() {
 function drawSceneNow() {
 	if (!sBuilt?.box) return;
 	drawScene(sctx, sBuilt.plan, sBuilt.imgs, sCur, sBuilt.box, sceneLook());
+	drawHoverTile();
 	ui.scrub.value = sCur;
 	showActorProgress();
 }
@@ -801,6 +802,85 @@ ui.gif.addEventListener("click", async () => {
 });
 
 /* ---------- Start ---------- */
+/* ---------- Tile coordinates ----------
+ * The Tiles button shows the x and y of the tile under the pointer (or under
+ * a tap on a touch screen), so a start tile is easy to choose. The tile gets
+ * a red outline in the preview only; the GIF does not show it.
+ */
+const TILES_KEY = "habbo-animator:scene:show-tiles";
+const tilesBtn = q("#btn-tiles");
+const tileTip = q("#tile-tip");
+let showTiles = localStorage.getItem(TILES_KEY) === "1";
+/** @type {[number, number] | null} */
+let hoverTile = null;
+
+/** The tile under a pointer event, or null. Tile centres are whole numbers. */
+function tileAt(e) {
+	if (!sBuilt?.box) return null;
+	const r = ui.canvas.getBoundingClientRect();
+	if (!r.width || !r.height) return null;
+	const z = scene.zoom, s = sBuilt.plan.scale;
+	// Canvas pixels may be scaled by CSS: go back to stage pixels, then to tiles.
+	const sx = ((e.clientX - r.left) * ui.canvas.width) / r.width / z - sBuilt.box.ox;
+	const sy = ((e.clientY - r.top) * ui.canvas.height) / r.height / z - sBuilt.box.oy;
+	const a = sx / (32 * s), b = sy / (16 * s); // a = x - y, b = x + y (see tileToScreen)
+	return [Math.round((a + b) / 2), Math.round((b - a) / 2)];
+}
+
+/** Red outline on the hovered tile (preview canvas only). */
+function drawHoverTile() {
+	if (!showTiles || !hoverTile || !sBuilt?.box) return;
+	const z = scene.zoom, s = sBuilt.plan.scale, box = sBuilt.box;
+	const [cx, cy] = tileToScreen(hoverTile[0], hoverTile[1], s);
+	const X = (cx + box.ox) * z, Y = (cy + box.oy) * z, w = 32 * s * z, h = 16 * s * z;
+	sctx.beginPath();
+	sctx.moveTo(X, Y - h);
+	sctx.lineTo(X + w, Y);
+	sctx.lineTo(X, Y + h);
+	sctx.lineTo(X - w, Y);
+	sctx.closePath();
+	sctx.fillStyle = "rgb(193 18 31 / 0.25)";
+	sctx.fill();
+	sctx.lineWidth = 2 * z;
+	sctx.strokeStyle = "#c1121f";
+	sctx.stroke();
+}
+
+/** Put the x, y label next to the pointer. */
+function showTileTip(e) {
+	const t = tileAt(e);
+	if (!t) return hideTileTip();
+	hoverTile = t;
+	const starts = scene.actors.filter((a) => a.tile[0] === t[0] && a.tile[1] === t[1]).map((a) => a.name || "an avatar");
+	tileTip.textContent = `x ${t[0]}, y ${t[1]}${starts.length ? ` · start of ${starts.join(", ")}` : ""}`;
+	const sr = ui.stage.getBoundingClientRect();
+	tileTip.hidden = false;
+	// element.style is allowed by the page CSP; a style="" attribute is not.
+	const left = Math.min(e.clientX - sr.left + ui.stage.scrollLeft + 14, ui.stage.scrollWidth - tileTip.offsetWidth - 4);
+	tileTip.style.left = `${Math.max(4, left)}px`;
+	tileTip.style.top = `${e.clientY - sr.top + ui.stage.scrollTop + 14}px`;
+	drawSceneNow();
+}
+
+function hideTileTip() {
+	hoverTile = null;
+	tileTip.hidden = true;
+	drawSceneNow();
+}
+
+function setShowTiles(on) {
+	showTiles = on;
+	tilesBtn.setAttribute("aria-pressed", String(on));
+	ui.stage.classList.toggle("show-tiles", on);
+	try { localStorage.setItem(TILES_KEY, on ? "1" : "0"); } catch { /* private mode: keep it for this page */ }
+	if (!on) hideTileTip();
+}
+
+tilesBtn.addEventListener("click", () => setShowTiles(!showTiles));
+ui.canvas.addEventListener("pointermove", (e) => { if (showTiles) showTileTip(e); });
+ui.canvas.addEventListener("pointerdown", (e) => { if (showTiles) showTileTip(e); });
+ui.canvas.addEventListener("pointerleave", (e) => { if (showTiles && e.pointerType !== "touch") hideTileTip(); });
+setShowTiles(showTiles);
 
 writeSceneForm();
 rebuildScene();

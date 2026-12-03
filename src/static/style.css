@@ -1141,7 +1141,7 @@ html { -webkit-tap-highlight-color: transparent; }
 /* A link to a section (#wardrobe) stops below the top bar, not under it. */
 .guide > section.panel { scroll-margin-top: calc(var(--guide-sticky-top, 0px) + var(--space-3)); }
 
-/* ---------- Group scene: copy and paste actions (static/scene.js) ---------- */
+/* ---------- Group scene: copy and paste actions, tile coordinates (static/scene.js) ---------- */
 .actor-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .actor-msg { font-weight: 700; }
 .actor-msg[hidden] { display: none; }
@@ -1150,4 +1150,23 @@ html { -webkit-tap-highlight-color: transparent; }
 	border: 0; background: none;
 	color: var(--c-ink); font: 800 var(--text-sm) var(--font);
 	text-decoration: underline; cursor: pointer;
+}
+#btn-tiles[aria-pressed="true"] { background: var(--c-navy); color: var(--c-white); box-shadow: none; transform: translate(3px, 3px); }
+.stage { position: relative; }
+.stage.show-tiles canvas { cursor: crosshair; }
+.tile-tip {
+	position: absolute; z-index: 4;
+	padding: 2px var(--space-2);
+	background: var(--c-navy); color: var(--c-white);
+	border: 2px solid var(--c-white);
+	border-radius: 6px;
+	font: 800 var(--text-sm)/1.4 var(--font);
+	white-space: nowrap;
+	pointer-events: none;
+}
+.tile-tip[hidden] { display: none; }
+@media (max-width: 599px) {
+	/* Play, the frame slider and Tiles share one row: drop the Tiles word. */
+	#btn-tiles span { display: none; }
+	#btn-tiles { padding: 0; width: var(--tap); }
 }
