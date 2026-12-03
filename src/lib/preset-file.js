@@ -21,6 +21,8 @@ const PRESET_MAX_BYTES = 512 * 1024;
 /** More avatars or clips than this in one file is not a real preset. */
 const PRESET_MAX_ACTORS = 8;
 const PRESET_MAX_CLIPS = 600;
+/** Same rule as the wardrobe: a figure code has only letters, digits, dots and hyphens. */
+const PRESET_FIGURE_RE = /^[A-Za-z0-9.-]+$/;
 
 /**
  * One clip as it is written to the file.
@@ -113,10 +115,14 @@ function parsePreset(data) {
 		clipCount += a.clips.length;
 		if (clipCount > PRESET_MAX_CLIPS) throw new Error(`The preset has more than ${PRESET_MAX_CLIPS} clips.`);
 		const look = a.look && typeof a.look === "object" ? a.look : {};
+		const value = String(look.value ?? "").trim().slice(0, 400);
+		if (look.by !== "name" && value && !PRESET_FIGURE_RE.test(value)) {
+			throw new Error(`The figure code of avatar ${i + 1} has characters that are not allowed. Use only letters, digits, dots and hyphens.`);
+		}
 		return {
 			name: String(a.name ?? `Avatar ${i + 1}`).slice(0, 40),
 			mode: look.by === "name" ? "user" : "figure",
-			value: String(look.value ?? "").trim().slice(0, 400),
+			value,
 			tile: Array.isArray(a.tile) ? [num(a.tile[0]), num(a.tile[1])] : null,
 			clips: a.clips.map((c) => {
 				const src = c && typeof c === "object" ? c : {};
@@ -142,6 +148,10 @@ function parsePreset(data) {
  * @returns {Promise<ReturnType<typeof parsePreset>>}
  */
 async function readPresetFile(file) {
+	// The page reads the file only as JSON text, so this is for a clear message, not for safety.
+	if (!/\.json$/i.test(file.name) && file.type !== "application/json") {
+		throw new Error("Only .json preset files can be opened.");
+	}
 	if (file.size > PRESET_MAX_BYTES) throw new Error("The file is too large to be a preset.");
 	let data;
 	try {
