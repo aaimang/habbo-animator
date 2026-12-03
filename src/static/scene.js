@@ -9,7 +9,7 @@
 const SCENE_STORE_KEY = "habbo-animator:scene:v1";
 /** Key of the One avatar page state, read by "Add my One-avatar timeline". */
 const SINGLE_STORE_KEY = "habbo-animator:v1";
-const MAX_ACTORS = 8;
+const MAX_ACTORS = 10;
 const MAX_SCENE_FRAMES = 400;
 /** Floor tile colours from the page palette (white, cream, navy). */
 const FLOOR_LOOK = { a: "#ffffff", b: "#FDF0D5", line: "#003049" };
