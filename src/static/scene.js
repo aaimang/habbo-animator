@@ -108,7 +108,7 @@ function writeSceneForm() {
 	ui.bg.value = scene.bg;
 	ui.floor.value = scene.floor;
 	ui.size.value = scene.size;
-	ui.stage.style.background = scene.bg || "";
+	ui.stage.style.background = backgroundBase(scene.bg);
 	renderActors();
 }
 
@@ -685,7 +685,7 @@ function sceneChanged(rebuild, wait = 150, redrawCards = true) {
 		ui.example.value = scene.example in SCENES ? scene.example : "";
 		ui.note.textContent = SCENES[scene.example]?.note
 			?? "Your own scene. Actors that end sooner keep their last pose until the longest one ends.";
-		ui.stage.style.background = scene.bg || "";
+		ui.stage.style.background = backgroundBase(scene.bg);
 	}
 	if (!rebuild) return;
 	clearTimeout(sTimer);
@@ -734,7 +734,7 @@ function resizeSceneCanvas() {
 	sBuilt.box = sceneBox(sBuilt.plan, sBuilt.imgs, !!scene.floor);
 	ui.canvas.width = sBuilt.box.width * scene.zoom;
 	ui.canvas.height = sBuilt.box.height * scene.zoom;
-	ui.stage.style.background = scene.bg || "";
+	ui.stage.style.background = backgroundBase(scene.bg);
 	const n = sBuilt.plan.length;
 	setSceneStatus(`${scene.actors.length} avatars · ${n} frames · ${(n / scene.fps).toFixed(1)} s · GIF size ${ui.canvas.width} × ${ui.canvas.height} px`);
 	drawSceneNow();

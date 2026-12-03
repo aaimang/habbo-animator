@@ -148,11 +148,32 @@
 					<label for="bg">Background</label>
 					<select id="bg">
 						<option value="">Transparent</option>
-						<option value="#ffffff">White</option>
-						<option value="#FDF0D5">Cream</option>
-						<option value="#669BBC">Sky blue</option>
-						<option value="#003049">Navy</option>
-						<option value="#000000">Black</option>
+						<optgroup label="Colors">
+							<option value="#ffffff">White</option>
+							<option value="#FDF0D5">Cream</option>
+							<option value="#669BBC">Sky blue</option>
+							<option value="#003049">Navy</option>
+							<option value="#000000">Black</option>
+							<option value="#D5EDDF">Mint</option>
+							<option value="#DCD6F0">Lavender</option>
+							<option value="#F7DCD8">Blush</option>
+							<option value="#C9CDD1">Stone grey</option>
+						</optgroup>
+						<optgroup label="Textures">
+							<option value="paper">Paper</option>
+							<option value="notebook">Notebook</option>
+							<option value="grid">Grid paper</option>
+							<option value="kraft">Kraft</option>
+							<option value="linen">Linen</option>
+							<option value="chalkboard">Chalkboard</option>
+							<option value="sand">Beach sand</option>
+							<option value="grass">Forest grass</option>
+							<option value="marbleLight">Marble, light</option>
+							<option value="marbleDark">Marble, dark</option>
+							<option value="woodPlanks">Oak planks</option>
+							<option value="woodParquet">Walnut parquet</option>
+							<option value="snow">Snow</option>
+						</optgroup>
 					</select>
 				</div>
 			</div>
@@ -239,6 +260,7 @@
 	</footer>
 
 	<script src="lib/gif-encoder.js"></script>
+	<script src="lib/backgrounds.js"></script>
 	<script src="lib/hand-items.js"></script>
 	<script src="lib/clip-renderer.js"></script>
 	<script src="lib/clip-helpers.js"></script>
