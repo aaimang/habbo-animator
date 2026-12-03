@@ -1093,3 +1093,14 @@ html { -webkit-tap-highlight-color: transparent; }
 .preset-msg { flex: 1 0 100%; }
 .preset-msg:empty { display: none; }
 .preset-msg.error { color: var(--c-red); font-weight: 700; }
+/* Guide: a short JSON example. It scrolls inside its box on a narrow screen. */
+.guide pre {
+	margin: 0;
+	max-width: 70ch;
+	overflow-x: auto;
+	background: var(--c-cream);
+	border: 2px solid var(--c-ink);
+	border-radius: var(--radius-sm);
+	padding: var(--space-3);
+}
+.guide pre code { border: 0; padding: 0; background: none; word-break: normal; white-space: pre; }
