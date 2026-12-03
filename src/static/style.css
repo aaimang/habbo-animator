@@ -529,9 +529,10 @@ legend { padding: 0; margin-bottom: var(--space-2); }
 .add-row { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 .add-row .btn { font-size: var(--text-sm); }
 
-/* Guide page */
+/* Guide page. Same width as the tool pages: it fills the screen up to
+   1280px, and text fills each panel with no gap on the right. */
 .guide {
-	max-width: 960px;
+	max-width: 1280px;
 	margin: 0 auto;
 	padding: var(--space-5) var(--space-4);
 	display: flex; flex-direction: column;
@@ -539,7 +540,6 @@ legend { padding: 0; margin-bottom: var(--space-2); }
 }
 .guide h1 { font-size: var(--text-xl); }
 @media (min-width: 900px) { .guide h1 { font-size: 2rem; } .guide { padding: var(--space-6) var(--space-5); } }
-.guide p, .guide li, .guide dd { max-width: 70ch; }
 .guide p { margin: 0; }
 .guide code {
 	font: 600 var(--text-sm) ui-monospace, Menlo, monospace;
@@ -1096,7 +1096,6 @@ html { -webkit-tap-highlight-color: transparent; }
 /* Guide: a short JSON example. It scrolls inside its box on a narrow screen. */
 .guide pre {
 	margin: 0;
-	max-width: 70ch;
 	overflow-x: auto;
 	background: var(--c-cream);
 	border: 2px solid var(--c-ink);
