@@ -103,15 +103,18 @@ const BACKGROUND_TEXTURES = {
 	sand: {
 		name: "Beach sand",
 		base: "#EBD7A8",
-		size: 48,
+		size: 128,
+		height: 64,
+		iso: true,
 		draw(dot, rand) {
-			// Low wind ripples: short wavy rows, then grains of sand.
-			for (let row = 0; row < 48; row += 8) {
-				const x0 = Math.floor(rand() * 48), len = 10 + Math.floor(rand() * 10);
-				for (let k = 0; k < len; k++) dot(x0 + k, row + Math.round(Math.sin(k / 2) * 0.8), "#DDC48E");
+			// Open sand with no tile edges. Low wind ripples run along the floor lines
+			// (2 pixels across for each pixel down) with a small wave, then grains of sand.
+			for (let i = 0; i < 12; i++) {
+				const x0 = Math.floor(rand() * 128), y0 = Math.floor(rand() * 64), len = 12 + Math.floor(rand() * 14);
+				for (let k = 0; k < len; k++) dot(x0 + k, y0 + Math.floor(k / 2) + Math.round(Math.sin(k / 3) * 0.6), "#DDC48E");
 			}
-			for (let i = 0; i < 30; i++) dot(Math.floor(rand() * 48), Math.floor(rand() * 48), "#DDC48E");
-			for (let i = 0; i < 16; i++) dot(Math.floor(rand() * 48), Math.floor(rand() * 48), "#F6E8C6");
+			for (let i = 0; i < 70; i++) dot(Math.floor(rand() * 128), Math.floor(rand() * 64), "#DDC48E");
+			for (let i = 0; i < 40; i++) dot(Math.floor(rand() * 128), Math.floor(rand() * 64), "#F6E8C6");
 		},
 	},
 	grass: {
@@ -121,13 +124,21 @@ const BACKGROUND_TEXTURES = {
 		height: 64,
 		iso: true,
 		draw(dot, rand) {
-			// Soft tile edges, a little darker than the grass, so walks read as tile steps.
-			isoLines(dot, (u, v) => `${Math.floor(u)},${Math.floor(v)}`, "#62904A");
-			// Dark patches of shade, then blades of grass with light tips.
+			// Open grass with no tile edges. Dark patches of shade first.
 			for (let i = 0; i < 22; i++) {
 				const x = Math.floor(rand() * 128), y = Math.floor(rand() * 64);
 				for (const [dx, dy] of [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1], [3, 1], [1, 2], [2, 2]]) dot(x + dx, y + dy, "#5A8739");
 			}
+			// Small dark green leaves that lie flat, leaning to the left or to the right.
+			const leaves = [
+				[[1, 0], [2, 0], [0, 1], [1, 1], [2, 1], [3, 1], [2, 2], [3, 2], [4, 2]],
+				[[2, 0], [3, 0], [1, 1], [2, 1], [3, 1], [4, 1], [0, 2], [1, 2], [2, 2]],
+			];
+			for (let i = 0; i < 26; i++) {
+				const x = Math.floor(rand() * 128), y = Math.floor(rand() * 64);
+				for (const [dx, dy] of leaves[rand() < 0.5 ? 0 : 1]) dot(x + dx, y + dy, "#3F6A2C");
+			}
+			// Blades of grass with light tips, on top of the leaves.
 			for (let i = 0; i < 90; i++) {
 				const x = Math.floor(rand() * 128), y = Math.floor(rand() * 64);
 				dot(x, y + 2, "#5A8739");
