@@ -21,6 +21,8 @@ const PRESET_MAX_BYTES = 512 * 1024;
 /** More avatars or clips than this in one file is not a real preset. */
 const PRESET_MAX_ACTORS = 8;
 const PRESET_MAX_CLIPS = 600;
+/** Same rule as the wardrobe: a figure code has only letters, digits, dots and hyphens. */
+const PRESET_FIGURE_RE = /^[A-Za-z0-9.-]+$/;
 
 /**
  * One clip as it is written to the file.
@@ -113,10 +115,14 @@ function parsePreset(data) {
 		clipCount += a.clips.length;
 		if (clipCount > PRESET_MAX_CLIPS) throw new Error(`The preset has more than ${PRESET_MAX_CLIPS} clips.`);
 		const look = a.look && typeof a.look === "object" ? a.look : {};
+		const value = String(look.value ?? "").trim().slice(0, 400);
+		if (look.by !== "name" && value && !PRESET_FIGURE_RE.test(value)) {
+			throw new Error(`The figure code of avatar ${i + 1} has characters that are not allowed. Use only letters, digits, dots and hyphens.`);
+		}
 		return {
 			name: String(a.name ?? `Avatar ${i + 1}`).slice(0, 40),
 			mode: look.by === "name" ? "user" : "figure",
-			value: String(look.value ?? "").trim().slice(0, 400),
+			value,
 			tile: Array.isArray(a.tile) ? [num(a.tile[0]), num(a.tile[1])] : null,
 			clips: a.clips.map((c) => {
 				const src = c && typeof c === "object" ? c : {};
@@ -142,6 +148,10 @@ function parsePreset(data) {
  * @returns {Promise<ReturnType<typeof parsePreset>>}
  */
 async function readPresetFile(file) {
+	// The page reads the file only as JSON text, so this is for a clear message, not for safety.
+	if (!/\.json$/i.test(file.name) && file.type !== "application/json") {
+		throw new Error("Only .json preset files can be opened.");
+	}
 	if (file.size > PRESET_MAX_BYTES) throw new Error("The file is too large to be a preset.");
 	let data;
 	try {
@@ -178,15 +188,73 @@ function bindPresetButtons(o) {
 		downloadPreset(p);
 		say(`Saved "${presetFileName(p.name)}" to your downloads.`);
 	});
-	o.open.addEventListener("click", () => o.input.click());
-	o.input.addEventListener("change", async () => {
-		const file = o.input.files?.[0];
-		o.input.value = ""; // the same file can be opened again
-		if (!file) return;
+	/** Open one file, from the button or from a drop. */
+	const openFile = async (file, fromDrop = false) => {
 		try {
 			say(o.apply(await readPresetFile(file), file.name));
 		} catch (err) {
 			say(`Could not open "${file.name}". ${err.message}`, true);
 		}
+		// A drop can happen far from the message: show it.
+		if (fromDrop) o.msg.scrollIntoView({ block: "nearest", behavior: "smooth" });
+	};
+	o.open.addEventListener("click", () => o.input.click());
+	o.input.addEventListener("change", () => {
+		const file = o.input.files?.[0];
+		o.input.value = ""; // the same file can be opened again
+		if (file) openFile(file);
 	});
+	bindPresetDrop((file) => openFile(file, true));
+}
+
+/**
+ * Open a preset file that is dropped anywhere on the page.
+ *
+ * Only drags that carry files start it, so drags of clips, avatar cards,
+ * text or images inside the page work as before. Without this, the browser
+ * leaves the page and shows the dropped file.
+ * Limits: phone browsers almost never drag files in from other apps. Only the
+ * first dropped file is used.
+ * @param {(file: File) => void} onFile
+ */
+function bindPresetDrop(onFile) {
+	const frame = document.createElement("div");
+	frame.className = "preset-drop";
+	frame.hidden = true;
+	frame.innerHTML = '<p class="preset-drop-box">Drop a preset file to open it</p>';
+	document.body.append(frame);
+
+	const hasFiles = (e) => !!e.dataTransfer && [...e.dataTransfer.types].includes("Files");
+	// dragenter and dragleave fire for each child element: count them.
+	let depth = 0;
+	const hide = () => {
+		depth = 0;
+		frame.hidden = true;
+	};
+	window.addEventListener("dragenter", (e) => {
+		if (!hasFiles(e)) return;
+		e.preventDefault();
+		depth++;
+		frame.hidden = false;
+	});
+	window.addEventListener("dragover", (e) => {
+		if (!hasFiles(e)) return;
+		e.preventDefault();
+		e.dataTransfer.dropEffect = "copy";
+	});
+	window.addEventListener("dragleave", (e) => {
+		if (!hasFiles(e)) return;
+		depth = Math.max(0, depth - 1);
+		if (depth === 0) frame.hidden = true;
+	});
+	window.addEventListener("drop", (e) => {
+		if (!hasFiles(e)) return;
+		e.preventDefault();
+		hide();
+		const file = e.dataTransfer.files[0];
+		if (file) onFile(file);
+	});
+	// Escape or a drag that ends outside the window.
+	window.addEventListener("dragend", hide);
+	window.addEventListener("blur", hide);
 }

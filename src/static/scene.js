@@ -521,6 +521,8 @@ bindPresetButtons({
 		actors: scene.actors.map((a) => ({ name: a.name, mode: a.mode, value: a.value.trim(), tile: a.tile, clips: a.clips })),
 	}),
 	apply(p, fileName) {
+		// A drop can come while the actions of an avatar are open: go back to the scene.
+		if (editing >= 0) closeActorEditor();
 		lastActor = -1;
 		// A One avatar file adds one avatar to this scene; a scene file replaces the scene.
 		if (p.kind === "avatar") {

@@ -270,7 +270,9 @@ class ClipEditor {
 				b.setAttribute("aria-label", `Face ${DIR_NAMES[dir]} (direction ${dir})`);
 				b.dataset.tip = `Face ${DIR_NAMES[dir]} (direction ${dir})`;
 				// Arrow points right at 0 degrees. Direction 1 is right, each step is 45 degrees.
-				b.innerHTML = `<svg class="icon" viewBox="0 0 24 24" style="transform:rotate(${(dir - 1) * 45}deg)"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>`;
+				b.innerHTML = `<svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>`;
+				// Set with element.style, not a style="" attribute: the page CSP blocks inline style attributes.
+				b.querySelector("svg").style.transform = `rotate(${(dir - 1) * 45}deg)`;
 				this.compassGrid.append(b);
 			}
 		}

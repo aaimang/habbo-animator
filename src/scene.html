@@ -3,6 +3,8 @@
 
 <head>
 	<meta charset="UTF-8">
+	<!-- Only this site may run scripts and styles. Images and the users API come from the Habbo hotels in the hotel menu. -->
+	<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: https://www.habbo.com https://www.habbo.com.br https://www.habbo.com.tr; connect-src 'self' https://www.habbo.com https://www.habbo.com.br https://www.habbo.com.tr; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<title>Group scene – Habbo Animator</title>
 	<meta name="description" content="Make one GIF with many Habbo avatars on one floor. Pick an example scene, change the avatars and save a looping GIF.">
