@@ -1140,3 +1140,14 @@ html { -webkit-tap-highlight-color: transparent; }
 }
 /* A link to a section (#wardrobe) stops below the top bar, not under it. */
 .guide > section.panel { scroll-margin-top: calc(var(--guide-sticky-top, 0px) + var(--space-3)); }
+
+/* ---------- Group scene: copy and paste actions (static/scene.js) ---------- */
+.actor-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.actor-msg { font-weight: 700; }
+.actor-msg[hidden] { display: none; }
+.actor-msg .link-btn {
+	min-height: var(--tap); padding: 0 var(--space-1);
+	border: 0; background: none;
+	color: var(--c-ink); font: 800 var(--text-sm) var(--font);
+	text-decoration: underline; cursor: pointer;
+}
