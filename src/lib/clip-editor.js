@@ -8,8 +8,12 @@
  * model it is given ({ clips, selected }) and then calls onChange, so the page
  * can save and rebuild its preview.
  *
- * Needs lib/hand-items.js, lib/clip-renderer.js and lib/clip-helpers.js first.
+ * Needs lib/hand-items.js, lib/clip-renderer.js and lib/clip-helpers.js first,
+ * and lib/timeline-editor.js before the first editor is made.
  */
+
+/** Saved choice between the clip cards and the timeline editor, for both pages. */
+const CLIP_VIEW_KEY = "habbo-animator:timeline-view";
 
 /** Screen layout of the 8 body directions. null is the centre cell. */
 const COMPASS = [
@@ -208,8 +212,10 @@ class ClipEditor {
 	 * @param {() => number} o.getFps Frames per second, for the length in seconds.
 	 * @param {(rebuild: boolean) => void} o.onChange Called after an edit. rebuild is
 	 *   true when the frames changed, false when only the selected clip changed.
+	 * @param {(frame: number) => void} [o.onSeek] Show a frame in the preview and pause.
+	 *   Called when the ruler of the timeline editor is clicked.
 	 */
-	constructor({ form, timeline, prefix, getFps, onChange }) {
+	constructor({ form, timeline, prefix, getFps, onChange, onSeek = () => {} }) {
 		this.form = form;
 		this.timeline = timeline;
 		this.prefix = prefix;
@@ -232,6 +238,17 @@ class ClipEditor {
 		}
 		this.bindForm();
 		this.bindHandSearch();
+
+		// "Cards" shows the clip cards, "Editor" shows the timeline editor with lanes.
+		this.editorView = localStorage.getItem(CLIP_VIEW_KEY) === "editor";
+		this.lanes = new LaneEditor({ editor: this, getFps, onSeek });
+		this.viewSwitch = tlViewSwitch(["Cards", "Editor"], (on) => {
+			this.editorView = on;
+			localStorage.setItem(CLIP_VIEW_KEY, on ? "editor" : "cards");
+			this.renderTimeline();
+		});
+		timeline.before(this.viewSwitch.root);
+		timeline.after(this.lanes.root);
 	}
 
 	/** Use a new model. The editor changes this object in place. */
@@ -378,6 +395,19 @@ class ClipEditor {
 	/* ---------- Timeline ---------- */
 
 	renderTimeline() {
+		this.viewSwitch.set(this.editorView);
+		this.timeline.hidden = this.editorView;
+		this.lanes.root.hidden = !this.editorView;
+		if (this.editorView) {
+			this.timeline.innerHTML = "";
+			this.lanes.render();
+			return;
+		}
+		this.renderCards();
+	}
+
+	/** The clip cards: select, drag to reorder, add a clip. */
+	renderCards() {
 		const m = this.model;
 		this.timeline.innerHTML = "";
 		m.clips.forEach((c, i) => {
@@ -429,6 +459,12 @@ class ClipEditor {
 	 * @param {number} part Share of that clip played, 0 to 1.
 	 */
 	showProgress(clipIndex, part) {
+		if (this.editorView) {
+			if (clipIndex < 0) return;
+			const start = this.model.clips.slice(0, clipIndex).reduce((n, c) => n + c.frames, 0);
+			const len = this.model.clips[clipIndex]?.frames ?? 1;
+			return this.lanes.setFrame(start + Math.max(0, Math.round(part * len) - 1));
+		}
 		this.timeline.querySelectorAll(".clip-card:not(.add)").forEach((card, i) => {
 			const bar = card.querySelector(".bar");
 			if (bar) bar.style.width = i === clipIndex ? `${part * 100}%` : "0";

@@ -1170,3 +1170,149 @@ html { -webkit-tap-highlight-color: transparent; }
 	#btn-tiles span { display: none; }
 	#btn-tiles { padding: 0; width: var(--tap); }
 }
+
+/* ---------- Timeline editors (lib/timeline-editor.js) ----------
+   Clips as blocks on a frame ruler. --tl-head must match TL_HEAD in the JS. */
+:root { --tl-head: 64px; }
+@media (min-width: 700px) { :root { --tl-head: 112px; } }
+.timeline[hidden], .tl-editor[hidden], .actor-list[hidden] { display: none; }
+
+.tl-switch {
+	display: inline-flex; justify-self: start; align-self: start; width: max-content; border: var(--border); border-radius: var(--radius-sm);
+	overflow: hidden; box-shadow: var(--shadow-sm); background: var(--c-white);
+	margin-bottom: var(--space-3);
+}
+.tl-switch button {
+	min-height: var(--tap); padding: 0 var(--space-4); border: 0;
+	background: var(--c-white); color: var(--c-ink);
+	font: 800 var(--text-sm) var(--font); text-transform: uppercase;
+	display: inline-flex; align-items: center; gap: var(--space-2); cursor: pointer;
+}
+.tl-switch button + button { border-left: var(--border); }
+.tl-switch button[aria-pressed="true"] { background: var(--c-select); color: var(--c-white); }
+.tl-switch button:focus-visible { outline: 3px solid var(--c-red); outline-offset: -5px; }
+
+.tl-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-bottom: var(--space-3); }
+.tl-grow { flex: 1 1 auto; }
+.tl-btn { font-size: var(--text-sm); padding: 0 var(--space-3); }
+.tl-btn:has(.visually-hidden) { padding: 0; }
+.tl-btn[aria-pressed="true"] { background: var(--c-select); color: var(--c-white); }
+.tl-readout {
+	font: 800 var(--text-sm)/1.2 ui-monospace, Menlo, monospace;
+	background: var(--c-cream); border: var(--border); border-radius: var(--radius-sm);
+	padding: var(--space-2) var(--space-3); white-space: nowrap;
+}
+@media (max-width: 599px) {
+	.tl-btn .tl-btn-text { display: none; }
+	.tl-btn { padding: 0; }
+	.tl-readout { flex: 1 1 100%; text-align: center; }
+}
+
+.tl-scroll {
+	border: var(--border); border-radius: var(--radius-sm); background: var(--c-white);
+	overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
+}
+.tl-scroll:focus-visible { outline: 3px solid var(--c-red); outline-offset: 2px; }
+.tl-inner { position: relative; width: max-content; min-width: 100%; padding-right: var(--space-4); }
+.tl-row { display: flex; align-items: stretch; border-top: 2px solid rgb(0 48 73 / 0.12); }
+.tl-row:first-child { border-top: 0; }
+.tl-title {
+	position: sticky; left: 0; z-index: 3; flex: none; width: var(--tl-head);
+	background: var(--c-cream); border-right: var(--border);
+	padding: var(--space-1) var(--space-2);
+	font-size: 0.8125rem; font-weight: 900; text-transform: uppercase;
+	display: flex; align-items: center; gap: var(--space-1); min-width: 0;
+}
+.tl-lane { position: relative; flex: none; }
+.tl-ruler {
+	height: 34px; cursor: pointer; touch-action: none;
+	background-image: linear-gradient(90deg, rgb(0 48 73 / 0.35) 1px, transparent 1px);
+}
+.tl-tick { position: absolute; top: 2px; padding-left: 3px; font: 800 11px/1 ui-monospace, Menlo, monospace; pointer-events: none; }
+.tl-tick small { display: block; margin-top: 2px; font-weight: 600; }
+
+.tl-clips { display: flex; align-items: stretch; height: 60px; padding: 6px 0; }
+.tl-block {
+	position: relative; flex: none; min-width: 0; overflow: hidden;
+	border: 2px solid var(--c-ink); border-radius: 6px; padding: 2px 6px;
+	background: var(--c-white); color: var(--c-ink);
+	font: 800 0.8125rem/1.15 var(--font); text-align: left; white-space: nowrap;
+	display: flex; flex-direction: column; justify-content: center;
+	cursor: pointer; touch-action: pan-x pan-y;
+}
+.tl-block small { font-weight: 600; }
+.tl-block.pose-walk { background: var(--c-sky); }
+.tl-block.pose-stand { background: var(--c-cream); }
+.tl-block.pose-sit { background: var(--c-white) repeating-linear-gradient(135deg, rgb(0 48 73 / 0.12) 0 4px, transparent 4px 8px); }
+.tl-block.pose-lay { background: var(--c-white) radial-gradient(rgb(0 48 73 / 0.25) 1px, transparent 1.5px) 0 0 / 6px 6px; }
+.tl-block[aria-pressed="true"] {
+	border-color: var(--c-red); box-shadow: inset 0 0 0 2px var(--c-red);
+	z-index: 2; touch-action: none; cursor: grab; padding-right: 16px;
+}
+.tl-block.dragging { opacity: 0.85; z-index: 5; cursor: grabbing; box-shadow: var(--shadow-sm); }
+.tl-block.drop-before { box-shadow: inset 4px 0 0 var(--c-red); }
+.tl-block.drop-after { box-shadow: inset -4px 0 0 var(--c-red); }
+.tl-block:focus-visible { outline: 3px solid var(--c-red); outline-offset: 1px; }
+/* The trim edge looks 12 px wide; ::before makes the touch area wider. */
+.tl-trim { position: absolute; top: 0; bottom: 0; right: 0; width: 12px; background: var(--c-red); cursor: ew-resize; touch-action: none; }
+.tl-trim::before { content: ""; position: absolute; top: -6px; bottom: -6px; right: -6px; width: 28px; }
+.tl-trim::after {
+	content: ""; position: absolute; left: 3px; top: 35%; bottom: 35%; width: 2px;
+	border-left: 2px solid var(--c-white); border-right: 2px solid var(--c-white);
+}
+.tl-hold {
+	flex: none; align-self: center; height: 60%;
+	border: 2px dashed rgb(0 48 73 / 0.5); border-left: 0; border-radius: 0 6px 6px 0;
+	background: repeating-linear-gradient(135deg, rgb(0 48 73 / 0.12) 0 5px, transparent 5px 10px);
+	font-size: 11px; font-weight: 800; padding-left: 6px; white-space: nowrap; overflow: hidden;
+	display: flex; align-items: center;
+}
+
+/* Lanes only show what the clips do, so taps go through to nothing. */
+.tl-info { height: 30px; }
+.tl-part {
+	position: absolute; top: 4px; bottom: 4px; overflow: hidden; white-space: nowrap;
+	border: 2px solid var(--c-ink); border-radius: 6px; background: var(--c-cream);
+	font-size: 11px; font-weight: 800; padding: 0 5px; display: flex; align-items: center;
+}
+.tl-part.empty { border-style: dashed; border-color: rgb(0 48 73 / 0.3); background: transparent; }
+
+.tl-playhead { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1px; background: var(--c-red); z-index: 4; pointer-events: none; }
+.tl-playhead::before { content: ""; position: absolute; top: 0; left: -7px; width: 17px; height: 12px; background: var(--c-red); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.tl-hint { margin: var(--space-2) 0 0; }
+
+/* Tracks (Group scene) */
+.tl-track-title { gap: var(--space-2); }
+.tl-num {
+	flex: none; width: 28px; height: 28px; border-radius: 50%; border: var(--border);
+	display: grid; place-items: center; background: var(--c-sky); font-size: 0.75rem;
+}
+.tl-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 699px) { .tl-name { display: none; } }
+.tl-quick {
+	margin-top: var(--space-3); padding: var(--space-3); border: var(--border);
+	border-radius: var(--radius-sm); background: var(--c-cream);
+	display: grid; gap: var(--space-3);
+}
+.tl-quick-title { font-size: var(--text-md); text-transform: none; overflow-wrap: anywhere; }
+.tl-quick-who { background: var(--c-ink); color: var(--c-white); border-radius: 6px; padding: 1px var(--space-2); text-transform: uppercase; }
+.tl-quick-grid { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.tl-quick-grid .field { margin: 0; }
+.tl-quick > .tl-btn { justify-self: start; }
+.tl-stepper { display: flex; }
+.tl-stepper input { text-align: center; border-radius: 0; min-width: 0; }
+.tl-stepper .tl-btn { box-shadow: none; flex: none; }
+.tl-stepper .tl-btn:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); border-right: 0; }
+.tl-stepper .tl-btn:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; border-left: 0; }
+
+.actors-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.actors-head .tl-switch { margin-bottom: 0; }
+.tracks-panel { grid-area: tracks; min-width: 0; }
+.layout-scene { grid-template-areas: "title" "stage" "tracks" "scene"; }
+@media (min-width: 900px) {
+	.layout-scene { grid-template-areas: "title title" "stage scene" "tracks tracks"; }
+}
+/* The sticky preview would cover the tracks row under it, so it scrolls with the page while tracks show. */
+@media (min-width: 900px) {
+	.layout-scene:has(#tracks-panel:not([hidden])) .stage-panel { position: static; }
+}
