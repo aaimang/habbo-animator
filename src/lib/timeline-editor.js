@@ -5,7 +5,8 @@
  *   when the move, face, hand and sign change. ClipEditor shows it when the
  *   "Editor" view is on (One avatar page, and the actions of one scene avatar).
  * - TrackEditor: one track for each avatar of a group scene on one ruler,
- *   with a quick-edit bar for the selected clip.
+ *   with an overview strip of the whole scene, an eye button that hides an
+ *   avatar in the preview, and a quick-edit bar for the selected clip.
  *
  * A block is as wide as its clip is long. Click a block to select it. Drag
  * the selected block to move it in its track. Drag its right edge to change
@@ -21,7 +22,7 @@
 const TL_ZOOMS = [4, 6, 8, 11, 15];
 const TL_ZOOM_KEY = "habbo-animator:timeline-zoom";
 /** Width of the sticky row titles at the left, in pixels. Same as --tl-head in style.css. */
-const TL_HEAD = { narrow: 64, wide: 112 };
+const TL_HEAD = { narrow: 64, wide: 160 };
 /** A pointer must move this far (px) before a press on a block becomes a drag. */
 const TL_DRAG_PX = 6;
 
@@ -57,6 +58,8 @@ const TL_ICON = {
 	minus: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>',
 	plus: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
 	cards: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="7" height="14" rx="2"/><rect x="14" y="5" width="7" height="14" rx="2"/></svg>',
+	eye: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+	eyeOff: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 3.9M6.6 6.6C3.9 8.3 2 12 2 12s4 7 10 7a9.6 9.6 0 0 0 4.3-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>',
 	tracks: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/><rect x="6" y="5" width="6" height="4" rx="1"/><rect x="11" y="15" width="7" height="4" rx="1"/></svg>',
 };
 
@@ -491,9 +494,11 @@ class TrackEditor {
 	 * @param {(frame: number) => void} o.onSeek Show this frame in the preview and pause.
 	 * @param {() => void} o.onChange Called after an edit that changes frames.
 	 * @param {(actor: number, clip: number) => void} o.onOpen Open the full clip settings.
+	 * @param {(actor: number) => boolean} o.isHidden True when the avatar is hidden in the preview.
+	 * @param {(actor: number) => void} o.onToggleHide Hide or show the avatar in the preview.
 	 */
-	constructor({ root, getActors, getFps, onSeek, onChange, onOpen }) {
-		Object.assign(this, { root, getActors, getFps, onSeek, onChange, onOpen });
+	constructor({ root, getActors, getFps, onSeek, onChange, onOpen, isHidden, onToggleHide }) {
+		Object.assign(this, { root, getActors, getFps, onSeek, onChange, onOpen, isHidden, onToggleHide });
 		this.sel = { actor: 0, clip: 0 };
 		this.frame = 0;
 
@@ -510,6 +515,22 @@ class TrackEditor {
 		this.scroll = tlEl("div", "tl-scroll");
 		this.scroll.tabIndex = 0;
 		this.scroll.setAttribute("aria-label", "Tracks. Scroll sideways to see all clips.");
+
+		// Overview: the whole scene in one strip. The red box is the part the tracks show.
+		// It only scrolls the tracks; the scroll box and the keyboard do the same, so it is aria-hidden.
+		this.overview = tlEl("div", "tl-overview");
+		this.overview.setAttribute("aria-hidden", "true");
+		this.overview.dataset.tip = "The whole scene. Click or drag to see that part of the tracks";
+		this.ovBars = tlEl("div", "tl-ov-bars");
+		this.ovView = tlEl("div", "tl-ov-view");
+		this.ovHead = tlEl("div", "tl-ov-head");
+		// The track holds the bars and the boxes, so their % positions line up.
+		this.ovTrack = tlEl("div", "tl-ov-track");
+		this.ovTrack.append(this.ovBars, this.ovView, this.ovHead);
+		this.overview.append(this.ovTrack);
+		this.scroll.addEventListener("scroll", () => this.updateOverview(), { passive: true });
+		addEventListener("resize", () => this.updateOverview());
+		this.bindOverview();
 
 		this.quick = tlEl("div", "tl-quick");
 		this.quickTitle = tlEl("h3", "tl-quick-title");
@@ -538,9 +559,12 @@ class TrackEditor {
 		const grid = tlEl("div", "tl-quick-grid");
 		grid.append(lenField, field("Pose", this.qPose), field("Face", this.qFace));
 		this.openBtn = tlButton("edit", "All settings", "Open every setting of this clip: direction, hand item, sign and more");
-		this.quick.append(this.quickTitle, grid, this.openBtn);
+		this.hideBtn = tlButton("eye", "Hide in preview", "Hide this avatar in the preview, to see the others better. The GIF still has it");
+		const qActs = tlEl("div", "tl-quick-acts");
+		qActs.append(this.openBtn, this.hideBtn);
+		this.quick.append(this.quickTitle, grid, qActs);
 		const hint = tlEl("p", "hint tl-hint", "Each row is one avatar. Click a clip to change it. Drag the selected clip to move it, and drag its red edge to change its length. A striped part means the avatar keeps its last pose until the scene ends.");
-		root.append(tools, this.scroll, this.quick, hint);
+		root.append(tools, this.overview, this.scroll, this.quick, hint);
 
 		const setFrames = (n) => {
 			const c = this.clip;
@@ -565,6 +589,7 @@ class TrackEditor {
 			this.changed();
 		});
 		this.openBtn.addEventListener("click", () => this.onOpen(this.sel.actor, this.sel.clip));
+		this.hideBtn.addEventListener("click", () => this.toggleHide(this.sel.actor));
 		this.splitBtn.addEventListener("click", () => {
 			const a = this.getActors()[this.sel.actor];
 			const at = tlClipAt(a.clips, this.frame);
@@ -607,6 +632,62 @@ class TrackEditor {
 		this.sel.clip = Math.max(0, Math.min(this.sel.clip, (a?.clips.length ?? 1) - 1));
 	}
 
+	/** Hide or show an avatar in the preview, then draw the tracks again. */
+	toggleHide(i) {
+		this.onToggleHide(i);
+		this.render();
+	}
+
+	/** Scroll the tracks so a frame is in the middle. */
+	bindOverview() {
+		const ov = this.overview;
+		const go = (e) => {
+			const r = this.ovTrack.getBoundingClientRect();
+			const f = ((e.clientX - r.left) / r.width) * this.total;
+			const view = this.scroll.clientWidth - tlHead();
+			this.scroll.scrollLeft = f * tlFw() - view / 2;
+		};
+		ov.addEventListener("pointerdown", (e) => {
+			if (e.button !== 0) return;
+			e.preventDefault();
+			tlCapture(ov, e.pointerId);
+			go(e);
+			const end = () => {
+				ov.removeEventListener("pointermove", go);
+				ov.removeEventListener("pointerup", end);
+				ov.removeEventListener("pointercancel", end);
+			};
+			ov.addEventListener("pointermove", go);
+			ov.addEventListener("pointerup", end);
+			ov.addEventListener("pointercancel", end);
+		});
+	}
+
+	/** Bars of the overview: one thin bar for each avatar, as long as its clips. */
+	renderOverview() {
+		const actors = this.getActors(), total = this.total;
+		this.ovBars.innerHTML = "";
+		actors.forEach((a, i) => {
+			const own = a.clips.reduce((n, c) => n + c.frames, 0);
+			const bar = tlEl("i", "tl-ov-bar");
+			bar.style.width = `${(own / total) * 100}%`;
+			if (i === this.sel.actor) bar.classList.add("sel");
+			if (this.isHidden(i)) bar.classList.add("off");
+			this.ovBars.append(bar);
+		});
+		this.updateOverview();
+	}
+
+	/** Move the red box of the overview to the part the tracks show. */
+	updateOverview() {
+		const total = this.total, fw = tlFw();
+		const view = Math.max(0, this.scroll.clientWidth - tlHead());
+		const from = Math.max(0, this.scroll.scrollLeft / fw);
+		const size = Math.min(total - from, view / fw);
+		this.ovView.style.left = `${(from / total) * 100}%`;
+		this.ovView.style.width = `${Math.max(0, (size / total) * 100)}%`;
+	}
+
 	/** Select a clip of an avatar, for example from the card view. */
 	select(actor, clip = 0) {
 		this.sel = { actor, clip };
@@ -628,6 +709,15 @@ class TrackEditor {
 			const r = tlEl("div", "tl-row tl-row-track");
 			const title = tlEl("div", "tl-title tl-track-title");
 			title.append(tlEl("span", "tl-num", String(ai + 1)), tlEl("span", "tl-name", a.name || `Avatar ${ai + 1}`));
+			const hidden = this.isHidden(ai);
+			const who = a.name || `avatar ${ai + 1}`;
+			const eye = tlButton(hidden ? "eyeOff" : "eye", hidden ? `Show ${who} in the preview` : `Hide ${who} in the preview`,
+				hidden ? "Show this avatar in the preview again" : "Hide this avatar in the preview. The GIF still has it", true);
+			eye.classList.add("tl-eye");
+			eye.setAttribute("aria-pressed", String(hidden));
+			eye.addEventListener("click", () => this.toggleHide(ai));
+			title.append(eye);
+			if (hidden) r.classList.add("is-hidden");
 			const lane = tlEl("div", "tl-lane tl-clips");
 			lane.style.width = `${total * fw}px`;
 			let own = 0;
@@ -673,6 +763,7 @@ class TrackEditor {
 		this.zoomOut.disabled = tlZoom === 0;
 		this.zoomIn.disabled = tlZoom === TL_ZOOMS.length - 1;
 		this.renderQuick();
+		this.renderOverview();
 		this.setFrame(Math.min(this.frame, total - 1));
 	}
 
@@ -686,6 +777,10 @@ class TrackEditor {
 		this.qPose.value = c.pose;
 		this.qFace.value = c.gesture;
 		this.deleteBtn.disabled = a.clips.length < 2;
+		const hidden = this.isHidden(this.sel.actor);
+		this.hideBtn.innerHTML = TL_ICON[hidden ? "eyeOff" : "eye"];
+		this.hideBtn.append(tlEl("span", "tl-btn-text", hidden ? "Show in preview" : "Hide in preview"));
+		this.hideBtn.setAttribute("aria-pressed", String(hidden));
 	}
 
 	seek(f) {
@@ -699,6 +794,7 @@ class TrackEditor {
 		const total = this.total, fps = this.getFps();
 		if (this.playhead) this.playhead.style.left = `${tlHead() + f * tlFw()}px`;
 		this.readout.textContent = `Frame ${f + 1} / ${total} · ${(f / fps).toFixed(2)} s`;
+		this.ovHead.style.left = `${(f / total) * 100}%`;
 		const a = this.getActors()[this.sel.actor];
 		const at = a ? tlClipAt(a.clips, f) : null;
 		this.splitBtn.disabled = !at || at.k !== this.sel.clip || at.offset === 0;
