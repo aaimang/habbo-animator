@@ -403,6 +403,13 @@ const el = {
 	resultInfo: $("#result-info"),
 };
 const ctx = el.canvas.getContext("2d");
+/* Fit or 100% preview (lib/preview-size.js). The CSS height limit for Fit is min(50vh, 368px). */
+bindPreviewSize({
+	stage: el.stage,
+	canvas: el.canvas,
+	mount: $("#preview-size"),
+	maxHeight: () => Math.min(innerHeight * 0.5, 368),
+});
 
 for (const [key, p] of Object.entries(PRESETS)) {
 	el.preset.append(new Option(p.label, key));

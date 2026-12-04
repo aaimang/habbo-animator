@@ -91,6 +91,14 @@ const ui = {
 	resultInfo: q("#result-info"),
 };
 const sctx = ui.canvas.getContext("2d");
+/* Fit or 100% preview (lib/preview-size.js). Scenes are wide, so Fit is mostly limited by
+   the width; the height limit keeps the controls on screen on a phone turned sideways. */
+bindPreviewSize({
+	stage: ui.stage,
+	canvas: ui.canvas,
+	mount: q("#preview-size"),
+	maxHeight: () => innerHeight * 0.7,
+});
 
 for (const [key, s] of Object.entries(SCENES)) ui.example.append(new Option(s.label, key));
 ui.example.append(new Option("Your own scene", ""));

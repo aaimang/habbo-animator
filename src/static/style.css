@@ -1342,3 +1342,18 @@ html { -webkit-tap-highlight-color: transparent; }
 .tl-row-track.is-hidden .tl-num { background: var(--c-white); }
 .tl-quick-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 
+/* ---------- Preview size: Fit or 100% (lib/preview-size.js) ---------- */
+.stage-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.preview-size { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.preview-size .tl-switch { margin-bottom: 0; }
+.preview-scale { font-size: var(--text-sm); font-weight: 700; white-space: nowrap; }
+/* The box never grows wider than its panel: at 100% a large GIF scrolls inside it. */
+.stage-panel, .stage { min-width: 0; }
+.stage.is-actual {
+	display: block; max-height: min(60vh, 640px);
+	overscroll-behavior: contain;
+}
+/* A block with auto margins starts at the left edge when it is wider than the box, so all of it can be scrolled to. */
+.stage.is-actual canvas { display: block; margin: 0 auto; max-width: none; max-height: none; }
+/* Less than 1 screen pixel per GIF pixel: smooth scaling keeps thin lines that sharp scaling would drop. */
+.stage canvas.is-smooth { image-rendering: auto; }

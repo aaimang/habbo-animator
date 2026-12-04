@@ -51,7 +51,10 @@
 
 		<!-- Preview -->
 		<section class="panel stage-panel" aria-labelledby="h-preview">
-			<h2 id="h-preview">Preview</h2>
+			<div class="stage-head">
+				<h2 id="h-preview">Preview</h2>
+				<div class="preview-size" id="preview-size"></div>
+			</div>
 			<div class="stage" id="stage">
 				<canvas id="canvas" width="320" height="240" aria-label="Animated scene preview"></canvas>
 				<div class="tile-tip" id="tile-tip" hidden></div>
@@ -257,6 +260,7 @@
 
 	<script src="lib/gif-encoder.js"></script>
 	<script src="lib/backgrounds.js"></script>
+	<script src="lib/preview-size.js"></script>
 	<script src="lib/hand-items.js"></script>
 	<script src="lib/clip-renderer.js"></script>
 	<script src="lib/clip-helpers.js"></script>

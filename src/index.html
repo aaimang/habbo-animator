@@ -113,7 +113,10 @@
 
 		<!-- Preview -->
 		<section class="panel stage-panel" aria-labelledby="h-preview">
-			<h2 id="h-preview">Preview</h2>
+			<div class="stage-head">
+				<h2 id="h-preview">Preview</h2>
+				<div class="preview-size" id="preview-size"></div>
+			</div>
 			<div class="stage" id="stage" data-bg="checker">
 				<canvas id="canvas" width="128" height="160" aria-label="Animated avatar preview"></canvas>
 			</div>
@@ -261,6 +264,7 @@
 
 	<script src="lib/gif-encoder.js"></script>
 	<script src="lib/backgrounds.js"></script>
+	<script src="lib/preview-size.js"></script>
 	<script src="lib/hand-items.js"></script>
 	<script src="lib/clip-renderer.js"></script>
 	<script src="lib/clip-helpers.js"></script>
