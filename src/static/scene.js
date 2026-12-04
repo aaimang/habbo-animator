@@ -512,6 +512,8 @@ function seekScene(f) {
  * clips on one ruler under the preview.
  */
 const SCENE_VIEW_KEY = "habbo-animator:scene:view";
+/** Avatars hidden in the preview with the eye button. Not saved, and never left out of the GIF. */
+const hiddenActors = new WeakSet();
 const tracksPanel = q("#tracks-panel");
 const tracks = new TrackEditor({
 	root: q("#tracks"),
@@ -525,6 +527,14 @@ const tracks = new TrackEditor({
 	onOpen: (i, k) => {
 		scene.actors[i].selected = k;
 		openActorEditor(i);
+	},
+	isHidden: (i) => hiddenActors.has(scene.actors[i]),
+	onToggleHide: (i) => {
+		const a = scene.actors[i];
+		if (!a) return;
+		if (hiddenActors.has(a)) hiddenActors.delete(a);
+		else hiddenActors.add(a);
+		drawSceneNow();
 	},
 });
 let tracksView = localStorage.getItem(SCENE_VIEW_KEY) === "tracks";
@@ -790,7 +800,14 @@ function resizeSceneCanvas() {
 
 function drawSceneNow() {
 	if (!sBuilt?.box) return;
-	drawScene(sctx, sBuilt.plan, sBuilt.imgs, sCur, sBuilt.box, sceneLook());
+	// Avatars hidden with the eye button are left out of the preview only.
+	let { plan, imgs } = sBuilt;
+	const show = plan.tracks.map((_, k) => !hiddenActors.has(scene.actors[k]));
+	if (show.includes(false)) {
+		plan = { ...plan, tracks: plan.tracks.filter((_, k) => show[k]) };
+		imgs = imgs.filter((_, k) => show[k]);
+	}
+	drawScene(sctx, plan, imgs, sCur, sBuilt.box, sceneLook());
 	drawHoverTile();
 	ui.scrub.value = sCur;
 	showActorProgress();

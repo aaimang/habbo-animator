@@ -1174,7 +1174,7 @@ html { -webkit-tap-highlight-color: transparent; }
 /* ---------- Timeline editors (lib/timeline-editor.js) ----------
    Clips as blocks on a frame ruler. --tl-head must match TL_HEAD in the JS. */
 :root { --tl-head: 64px; }
-@media (min-width: 700px) { :root { --tl-head: 112px; } }
+@media (min-width: 700px) { :root { --tl-head: 160px; } }
 .timeline[hidden], .tl-editor[hidden], .actor-list[hidden] { display: none; }
 
 .tl-switch {
@@ -1203,7 +1203,8 @@ html { -webkit-tap-highlight-color: transparent; }
 	padding: var(--space-2) var(--space-3); white-space: nowrap;
 }
 @media (max-width: 599px) {
-	.tl-btn .tl-btn-text { display: none; }
+	/* Icon only on phones; the text stays for screen readers. */
+	.tl-btn .tl-btn-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 	.tl-btn { padding: 0; }
 	.tl-readout { flex: 1 1 100%; text-align: center; }
 }
@@ -1216,8 +1217,9 @@ html { -webkit-tap-highlight-color: transparent; }
 .tl-inner { position: relative; width: max-content; min-width: 100%; padding-right: var(--space-4); }
 .tl-row { display: flex; align-items: stretch; border-top: 2px solid rgb(0 48 73 / 0.12); }
 .tl-row:first-child { border-top: 0; }
+/* Above the playhead (4) and a dragged block (5), so both go under the titles when scrolled. */
 .tl-title {
-	position: sticky; left: 0; z-index: 3; flex: none; width: var(--tl-head);
+	position: sticky; left: 0; z-index: 6; flex: none; width: var(--tl-head);
 	background: var(--c-cream); border-right: var(--border);
 	padding: var(--space-1) var(--space-2);
 	font-size: 0.8125rem; font-weight: 900; text-transform: uppercase;
@@ -1298,7 +1300,6 @@ html { -webkit-tap-highlight-color: transparent; }
 .tl-quick-who { background: var(--c-ink); color: var(--c-white); border-radius: 6px; padding: 1px var(--space-2); text-transform: uppercase; }
 .tl-quick-grid { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 .tl-quick-grid .field { margin: 0; }
-.tl-quick > .tl-btn { justify-self: start; }
 .tl-stepper { display: flex; }
 .tl-stepper input { text-align: center; border-radius: 0; min-width: 0; }
 .tl-stepper .tl-btn { box-shadow: none; flex: none; }
@@ -1316,3 +1317,28 @@ html { -webkit-tap-highlight-color: transparent; }
 @media (min-width: 900px) {
 	.layout-scene:has(#tracks-panel:not([hidden])) .stage-panel { position: static; }
 }
+
+/* Overview strip of the tracks: one bar per avatar, red box = the part you see. */
+.tl-overview {
+	position: relative; margin-bottom: var(--space-2); padding: 5px 6px;
+	border: var(--border); border-radius: var(--radius-sm); background: var(--c-white);
+	cursor: pointer; touch-action: none; min-height: 24px;
+}
+.tl-ov-track { position: relative; }
+.tl-ov-bars { display: flex; flex-direction: column; gap: 2px; }
+.tl-ov-bar { display: block; height: 3px; border-radius: 2px; background: var(--c-ink); }
+.tl-ov-bar.sel { background: var(--c-red); }
+.tl-ov-bar.off { opacity: 0.3; }
+.tl-ov-view {
+	position: absolute; top: -5px; bottom: -5px;
+	border: 3px solid var(--c-red); border-radius: 6px; background: rgb(193 18 31 / 0.08); pointer-events: none;
+}
+.tl-ov-head { position: absolute; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; background: var(--c-red); pointer-events: none; }
+
+/* Eye button in the track titles. Phones have no room: the quick-edit bar has it. */
+.tl-eye { margin-left: auto; box-shadow: none; border-width: 2px; }
+@media (max-width: 699px) { .tl-eye { display: none; } }
+.tl-row-track.is-hidden .tl-lane { opacity: 0.4; }
+.tl-row-track.is-hidden .tl-num { background: var(--c-white); }
+.tl-quick-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
