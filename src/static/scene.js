@@ -114,6 +114,7 @@ function writeSceneForm() {
 
 /** Build the actor cards. Text goes in with textContent, never as HTML. */
 function renderActors() {
+	if (tracksView) tracks.render();
 	ui.actors.innerHTML = "";
 	scene.actors.forEach((a, i) => {
 		const li = document.createElement("li");
@@ -489,6 +490,7 @@ const actorEditor = new ClipEditor({
 	timeline: q("#actor-timeline"),
 	prefix: "actor",
 	getFps: () => scene.fps,
+	onSeek: (f) => seekScene(f),
 	onChange: (rebuild) => {
 		if (!rebuild) return;
 		// An edit makes the scene your own, no longer the example.
@@ -497,6 +499,51 @@ const actorEditor = new ClipEditor({
 		updateActorEditorInfo();
 	},
 });
+
+/** Show one frame of the scene in the preview and pause. */
+function seekScene(f) {
+	setScenePlaying(false);
+	sCur = sBuilt ? Math.min(f, sBuilt.plan.length - 1) : f;
+	drawSceneNow();
+}
+
+/* ---------- Tracks: one timeline row for each avatar (lib/timeline-editor.js) ----------
+ * "Cards" shows the avatar cards. "Tracks" hides them and shows every avatar's
+ * clips on one ruler under the preview.
+ */
+const SCENE_VIEW_KEY = "habbo-animator:scene:view";
+const tracksPanel = q("#tracks-panel");
+const tracks = new TrackEditor({
+	root: q("#tracks"),
+	getActors: () => scene.actors,
+	getFps: () => scene.fps,
+	onSeek: (f) => seekScene(f),
+	onChange: () => {
+		scene.example = "";
+		sceneChanged(true, 150, true);
+	},
+	onOpen: (i, k) => {
+		scene.actors[i].selected = k;
+		openActorEditor(i);
+	},
+});
+let tracksView = localStorage.getItem(SCENE_VIEW_KEY) === "tracks";
+const actorView = tlViewSwitch(["Cards", "Tracks"], (on) => {
+	tracksView = on;
+	localStorage.setItem(SCENE_VIEW_KEY, on ? "tracks" : "cards");
+	showSceneView();
+	if (on) tracksPanel.scrollIntoView({ block: "nearest", behavior: "smooth" });
+});
+q("#actor-view").append(actorView.root);
+
+function showSceneView() {
+	actorView.set(tracksView);
+	ui.actors.hidden = tracksView;
+	q("#actors-hint").hidden = tracksView;
+	q("#tracks-note").hidden = !tracksView;
+	tracksPanel.hidden = !tracksView;
+	if (tracksView) tracks.render();
+}
 
 function updateActorEditorInfo() {
 	const a = scene.actors[editing];
@@ -680,6 +727,7 @@ function setSceneStatus(text, isError = false) {
  */
 function sceneChanged(rebuild, wait = 150, redrawCards = true) {
 	saveScene();
+	if (tracksView && !redrawCards) tracks.render();
 	if (redrawCards) writeSceneForm();
 	else {
 		ui.example.value = scene.example in SCENES ? scene.example : "";
@@ -746,6 +794,7 @@ function drawSceneNow() {
 	drawHoverTile();
 	ui.scrub.value = sCur;
 	showActorProgress();
+	if (tracksView) tracks.setFrame(sCur);
 }
 
 let sLast = 0;
@@ -882,5 +931,6 @@ ui.canvas.addEventListener("pointerdown", (e) => { if (showTiles) showTileTip(e)
 ui.canvas.addEventListener("pointerleave", (e) => { if (showTiles && e.pointerType !== "touch") hideTileTip(); });
 setShowTiles(showTiles);
 
+showSceneView();
 writeSceneForm();
 rebuildScene();

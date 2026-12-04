@@ -189,8 +189,12 @@
 				</select>
 			</div>
 
-			<h3>Avatars in this scene</h3>
-			<p class="hint">Put your own Habbo name on any avatar. Its actions stay the same.</p>
+			<div class="actors-head">
+				<h3>Avatars in this scene</h3>
+				<div id="actor-view"></div>
+			</div>
+			<p class="hint" id="actors-hint">Put your own Habbo name on any avatar. Its actions stay the same.</p>
+			<p class="hint" id="tracks-note" hidden>The avatars show as tracks under the preview. Choose Cards to change their names, looks and start tiles.</p>
 			<ol class="actor-list" id="actors"></ol>
 			<p class="hint actor-msg" id="actor-msg" role="status" hidden></p>
 
@@ -205,6 +209,11 @@
 				</button>
 			</div>
 			<p class="hint">"Add my One-avatar timeline" copies the clips you made on the <a href="./">One avatar</a> page into this scene.</p>
+		</section>
+
+		<section class="panel tracks-panel" id="tracks-panel" aria-labelledby="h-tracks" hidden>
+			<h2 id="h-tracks">Tracks</h2>
+			<div id="tracks"></div>
 		</section>
 	</main>
 
@@ -251,6 +260,7 @@
 	<script src="lib/hand-items.js"></script>
 	<script src="lib/clip-renderer.js"></script>
 	<script src="lib/clip-helpers.js"></script>
+	<script src="lib/timeline-editor.js"></script>
 	<script src="lib/clip-editor.js"></script>
 	<script src="lib/preset-file.js"></script>
 	<script src="lib/scene-renderer.js"></script>
