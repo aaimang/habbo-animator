@@ -416,6 +416,12 @@ const editor = new ClipEditor({
 	prefix: "one",
 	getFps: () => state.fps,
 	onChange: (rebuild) => changed(rebuild),
+	onSeek: (f) => {
+		// Pause even while the frames rebuild, so the preview stays on this frame.
+		setPlaying(false);
+		cur = built ? Math.min(f, built.frames.length - 1) : f;
+		draw();
+	},
 });
 
 /* ---------- State <-> form ---------- */
