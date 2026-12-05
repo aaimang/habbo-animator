@@ -12,6 +12,9 @@
 
 - Wardrobe: a floating panel on the One avatar and Group scene pages. It keeps up to 40 looks (figure codes) in the browser (localStorage) and saves the looks of Habbo names by itself. Click a look to give it to an avatar. Help: [Guide, Wardrobe](https://aaimang.github.io/habbo-animator/guide.html#wardrobe).
 - Preset files: save a One avatar timeline or a whole group scene as a JSON file (looks, start tiles, clips with pose, face, hand item, sign and length), and open it again later. Help: [Guide, Preset files](https://aaimang.github.io/habbo-animator/guide.html#preset-files).
+- Timeline editor: show clips as blocks on a frame ruler, with lanes for move, face, hand item and sign. On the Group scene page, Tracks show every avatar on one ruler. Help: [Guide](https://aaimang.github.io/habbo-animator/guide.html).
+- Group scenes hold up to 10 avatars. Backgrounds: plain colors and textures, such as paper, notebook, marble, wood, grass, sand and snow floors.
+- Preview size: Fit shows the whole GIF; 100% shows the GIF at its real size.
 - [Disclaimer](https://aaimang.github.io/habbo-animator/disclaimer.html): draft disclaimer and notes about Habbo images.
 
 ## Source
