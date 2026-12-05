@@ -587,6 +587,33 @@ legend { padding: 0; margin-bottom: var(--space-2); }
 	.terms dt { margin-top: 0; }
 }
 .tips { margin: 0; padding-left: var(--space-5); display: flex; flex-direction: column; gap: var(--space-2); }
+/* Tips with a GIF: cards like the example cards, GIF on top. */
+.tip-grid {
+	list-style: none; margin: var(--space-4) 0 0; padding: 0;
+	display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--space-4);
+}
+.tip-card {
+	border: var(--border); border-radius: var(--radius-sm); background: var(--c-white); box-shadow: var(--shadow-sm);
+	padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-2);
+}
+.tip-card h3 { font-size: var(--text-md); }
+.tip-card p { font-size: var(--text-sm); margin: 0; }
+.tip-card-gif {
+	display: block; width: 100%; height: 200px; object-fit: contain; image-rendering: pixelated;
+	background: var(--c-sky); border: 2px solid var(--c-ink); border-radius: 6px;
+}
+/* The direction GIF sits next to its table, and goes below it on a phone. */
+.table-with-gif { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-4); margin: var(--space-3) 0; }
+.table-with-gif .table-scroll { margin: 0; }
+.table-with-gif .tip-card-gif { width: 216px; height: auto; }
+/* Small number tables in the Guide (walk distance). */
+.guide h3 + p, .guide .tips + p { margin-top: var(--space-3); }
+.table-scroll { overflow-x: auto; margin: var(--space-3) 0; }
+.guide-table { border-collapse: collapse; font-size: var(--text-sm); background: var(--c-white); }
+.guide-table caption { text-align: left; font-weight: 900; padding-bottom: var(--space-1); }
+.guide-table th, .guide-table td { border: 2px solid var(--c-ink); padding: var(--space-1) var(--space-3); text-align: center; }
+.guide-table thead th { background: var(--c-cream); }
+.guide-table tbody th { text-align: left; white-space: nowrap; }
 .example-grid {
 	list-style: none; margin: 0; padding: 0;
 	display: grid;
