@@ -1,4 +1,15 @@
+# Habbo Animator: every page is public, so all crawlers may read the whole site.
+# This includes search engines (Googlebot) and AI search crawlers (OAI-SearchBot).
+# The site has no login, admin or private pages, so nothing is blocked.
+# A crawler that has its own group below uses only that group, so each group allows everything.
+
 User-agent: *
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: OAI-SearchBot
 Allow: /
 
 Sitemap: https://aaimang.github.io/habbo-animator/sitemap.xml
