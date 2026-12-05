@@ -48,6 +48,24 @@ your browser and makes the GIF in the browser (`src/lib/gif-encoder.js`).
 - `guide.html`: Guide for new users. Example thumbnails are in `src/guide-media/`.
 - Links such as `index.html?example=coffee` or `scene.html?example=cafe` open an example.
 
+### SEO
+
+- Every page in `src/` has a unique title and description, a canonical URL,
+  Open Graph tags and a robots meta tag. The main text is plain HTML, so
+  crawlers can read it without JavaScript.
+- `src/robots.txt` allows all crawlers and points to the sitemap.
+- After you add, remove or change a page, build the sitemap and run the check:
+
+```bash
+node tools/seo.mjs build
+```
+
+```bash
+node tools/seo.mjs check
+```
+
+- A page with `<meta name="robots" content="noindex">` is left out of the sitemap.
+
 ### Examples
 
 The "Example" menu has timelines that mix walking with actions. Each one walks
