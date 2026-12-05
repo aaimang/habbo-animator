@@ -56,6 +56,7 @@
 				<a href="#examples-one">One-avatar examples</a>
 				<a href="#group">Group scene</a>
 				<a href="#examples-group">Group examples</a>
+				<a href="#gif-settings">GIF settings and backgrounds</a>
 				<a href="#wardrobe">Wardrobe</a>
 				<a href="#preset-files">Preset files</a>
 				<a href="#install">Install as an app</a>
@@ -103,7 +104,11 @@
 						<li><b>Speed</b> sets how fast the avatar travels (Fast, Normal, Slow, Very slow). It works only when the switch is on.</li>
 					</ul>
 				</li>
-				<li><b>Actions.</b> Add any mix of <em>Wave</em>, <em>Carry</em> or <em>Drink</em> (one hand item, picked by name) and <em>Sign</em>. Then select a face: smile, sad, angry, surprised, talk or eyes closed.</li>
+				<li><b>Actions.</b> Add any mix of <em>Wave</em>, <em>Carry</em> or <em>Drink</em> (one hand item, picked by name) and <em>Sign</em>. Then select a face: smile, sad, angry, surprised, talk or eyes closed.
+					<ul>
+						<li><b>Find a hand item.</b> Click the <em>Hand item</em> box and type a part of the name, for example "cof". Press Arrow Down or Arrow Up to go through the list, and press Enter to pick the item. Press Escape, or click outside the box, to keep the item you had before.</li>
+					</ul>
+				</li>
 				<li><b>Direction and length.</b> Click an arrow to turn the body. <em>Head direction</em> turns only the head one step. Type the length in frames.</li>
 				<li><b>More clips.</b> In the <em>Timeline</em>, click <em>Add clip</em>. The new clip starts as a copy of the last one. Click a clip to edit it. Use the arrow, copy and bin buttons to move, copy or delete it.</li>
 				<li><b>Use the timeline editor.</b> Above the clips, click <em>Editor</em> to see the clips as blocks on a frame ruler. A wide block is a long clip. Click a block to edit its clip. Drag the selected block to move it, and drag its red edge to change its length. Click the ruler to see one frame, and click <em>Split</em> to cut the clip in two at the red line. The lanes under the blocks show when the avatar moves and when its face, hand item and sign change. Click <em>Cards</em> to go back.</li>
@@ -154,8 +159,10 @@
 				<li><b>See all avatars on one timeline.</b> Next to <em>Avatars in this scene</em>, click <em>Tracks</em>. Under the preview, each avatar gets one row of clip blocks on the same ruler, so you can see who does what at the same time. Click a block, then change its length, pose or face in the bar under the tracks, or click <em>All settings</em>. Drag the selected block to move it, and drag its red edge to change its length. A striped part means that avatar keeps its last pose until the scene ends. The strip above the tracks shows the whole scene: click or drag on it to see another part of the tracks. To see the other avatars better, click the eye button of an avatar, or <em>Hide in preview</em> on a phone. It is hidden in the preview only, and the GIF still has it. Click <em>Cards</em> to change names, looks and start tiles.</li>
 				<li><b>Give two avatars the same actions.</b> In the card of the first avatar, click the copy button <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>. In the card of the other avatar, click the paste button <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM9 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-3M9 13h6M9 17h4"/></svg>. It gets a copy of all the clips: pose, face, hand item, sign and length. Its old clips are replaced, so you can click <em>Undo</em> for 20 seconds. Then change only its start tile or a few frames. The copy stays until you close the tab.</li>
 				<li><b>Add your own animation.</b> Make a timeline on the <a href="./">One avatar</a> page. Then, on the Group scene page, click <em>Add my One-avatar timeline</em>.</li>
-				<li><b>Save.</b> Select the floor and the background, then click <em>Download GIF</em>.</li>
+				<li><b>Add or remove an avatar.</b> Click <em>Add a standing avatar</em> to add an avatar that stands, smiles and blinks. It goes to a free tile. Then give it a name and actions. To remove an avatar, click the bin button in its card. A scene needs at least one avatar, and there is no Undo for a remove.</li>
+				<li><b>Save.</b> Select the floor and the background (see <a href="#gif-settings">GIF settings and backgrounds</a>), then click <em>Download GIF</em>.</li>
 			</ol>
+			<p class="hint">A scene can have up to 10 avatars. At 10, the two Add buttons stop working until you remove one. Each new avatar or look asks Habbo for new images, so a large scene takes more time to load.</p>
 			<p class="hint">If avatars have timelines of different lengths, the shorter ones keep their last pose until the longest one ends.</p>
 		</section>
 
@@ -194,6 +201,33 @@
 				<li class="example-card"><img src="guide-media/scene-cocoa-night.gif" alt="Four friends sit in a circle at night with hot chocolate while two more bring a present and a gingerbread man" loading="lazy"><h3>Cocoa night</h3><p>Hot chocolate in a circle, a present and a gingerbread man.</p><a class="btn" data-tip="Open this example on the Group scene page" href="scene.html?example=cocoa-night">Open</a></li>
 				<li class="example-card"><img src="guide-media/scene-wave-and-split.gif" alt="Six friends in winter hats wave, split to the left and right, and walk back" loading="lazy"><h3>Wave and split</h3><p>Six friends wave, walk apart to both sides and come back.</p><a class="btn" data-tip="Open this example on the Group scene page" href="scene.html?example=wave-and-split">Open</a></li>
 			</ul>
+		</section>
+
+		<section class="panel" id="gif-settings" aria-labelledby="h-gif-settings">
+			<h2 id="h-gif-settings">GIF settings and backgrounds</h2>
+			<p>These settings change the GIF file, not the animation. Most of them are on both pages.</p>
+			<dl class="terms">
+				<dt>Speed</dt>
+				<dd>Frames per second: 6, 8, 10 or 12 fps. A higher speed plays the same clips faster, so the GIF is shorter. The default is 8 fps.</dd>
+				<dt>GIF zoom</dt>
+				<dd>How big each pixel is in the GIF: 1×, 2× or 3× on both pages, and also 4× on the One avatar page. A bigger zoom makes a bigger image, but also a much bigger file. The default is 2×.</dd>
+				<dt>Size and Avatar size</dt>
+				<dd><em>Normal</em> or <em>Large</em>. Large gets a bigger avatar image from Habbo, with more detail. It also makes a bigger GIF.</dd>
+				<dt>Canvas (One avatar page)</dt>
+				<dd><em>Fit to avatar</em> makes the GIF only as big as the avatar needs. <em>Square</em> adds empty space and never cuts the avatar.</dd>
+				<dt>Floor (Group scene page)</dt>
+				<dd><em>Tiles</em> draws a floor of white and cream tiles with navy lines under the avatars, like a Habbo room. <em>No floor</em> shows the background only. The tile floor covers the background under it, so select <em>No floor</em> to see a texture floor.</dd>
+				<dt>Background</dt>
+				<dd><em>Transparent</em>, a color, or a texture. See the list below.</dd>
+			</dl>
+			<h3>Backgrounds</h3>
+			<ul>
+				<li><b>Transparent.</b> The GIF has no background, so it shows on any page color. The file is the biggest.</li>
+				<li><b>Colors.</b> White, Cream, Sky blue, Navy, Black (One avatar page only), Mint, Lavender, Blush and Stone grey. A color makes the smallest file.</li>
+				<li><b>Flat textures.</b> Paper, Notebook, Grid paper, Kraft, Linen and Chalkboard. They look like a sheet behind the avatars.</li>
+				<li><b>Floor textures.</b> Beach sand, Forest grass, Marble (light and dark), Oak planks, Walnut parquet and Snow. They are drawn as diamond tiles, like a Habbo floor. On the Group scene page they line up with the scene tiles, so a walking avatar moves along the lines and looks natural. Beach sand, Forest grass and Snow have no tile lines, only the texture.</li>
+			</ul>
+			<p class="hint">Every texture uses only a few colors. A texture GIF stays small, and it is much smaller than a transparent one.</p>
 		</section>
 
 		<section class="panel" id="wardrobe" aria-labelledby="h-wardrobe">
@@ -262,15 +296,61 @@
 			<h2 id="h-tips">Tips for natural motion</h2>
 			<ul class="tips">
 				<li><b>Pause before you turn.</b> Add a 1–2 frame Stand clip between a walk and a new action.</li>
-				<li><b>Blink.</b> Add a 1-frame clip with the face <em>Eyes closed</em> in a long still part.</li>
-				<li><b>Look at the viewer.</b> Set <em>Head direction</em> to turn the head while the body walks.</li>
-				<li><b>Loop with no jump.</b> Most examples end where they start. Walk back the same number of frames in the opposite direction (for example, 12 frames at 2, then 12 frames at 6). The GIF then starts where it ends. Arrival and goodbye examples (Welcome party and the two Farewells) end in another place, so their GIF starts again from the beginning.</li>
-				<li><b>Use whole tiles.</b> At normal speed, use walk lengths that are a multiple of 4.</li>
+				<li><b>Use whole tiles.</b> At normal speed, use walk lengths that are a multiple of 4. See <a href="#walk-distance">Walk an exact distance</a> for the other speeds.</li>
 				<li><b>Signs.</b> 0–10 are numbers. The others are Heart, Skull, Exclamation mark, Football, Smiley, Red card and Yellow card.</li>
 				<li><b>Hand items.</b> Pick an item by name in the <em>Hand item</em> menu, for example Regular coffee, Rose or Camera. Items under "Drinks and food" can also be drunk.</li>
-				<li><b>Lay and roll.</b> In the Lay pose the imager does not show wave, hand items or signs. Turn on <em>Travel across the floor</em> while lying to roll on the floor.</li>
 				<li><b>Eat, drink or sniff.</b> <em>Drink</em> lifts the hand item to the mouth. Use it with a cake to eat, or with a rose to smell it.</li>
 			</ul>
+			<ul class="tip-grid">
+				<li class="tip-card"><img class="tip-card-gif" src="guide-media/tip-blink.gif" width="216" height="176" alt="An avatar stands and smiles, and blinks two times" loading="lazy"><h3>Blink</h3><p>Add a 1-frame clip with the face <em>Eyes closed</em> in a long still part.</p></li>
+				<li class="tip-card"><img class="tip-card-gif" src="guide-media/tip-head-turn.gif" width="312" height="224" alt="An avatar walks to the right and back, with its head turned to the viewer" loading="lazy"><h3>Look at the viewer</h3><p>Set <em>Head direction</em> to turn the head while the body walks.</p></li>
+				<li class="tip-card"><img class="tip-card-gif" src="guide-media/tip-loop.gif" width="312" height="224" alt="An avatar walks 3 tiles, stops, turns to the viewer and waves, then walks back to the start" loading="lazy"><h3>Loop with no jump</h3><p>Most examples end where they start. Walk back the same number of frames in the opposite direction (for example, 12 frames at 2, then 12 frames at 6). The GIF then starts where it ends. Arrival and goodbye examples (Welcome party and the two Farewells) end in another place, so their GIF starts again from the beginning.</p></li>
+				<li class="tip-card"><img class="tip-card-gif" src="guide-media/tip-roll.gif" width="312" height="224" alt="An avatar lies down, rolls 3 tiles, and rolls back" loading="lazy"><h3>Lay and roll</h3><p>In the Lay pose the imager does not show wave, hand items or signs. Turn on <em>Travel across the floor</em> while lying to roll on the floor.</p></li>
+			</ul>
+			<h3 id="walk-distance">Walk an exact distance</h3>
+			<p>Length (frames) = tiles × frames per tile. Use the <em>Speed</em> of the clip (in <em>Travel across the floor</em>) to find the frames per tile.</p>
+			<div class="table-scroll">
+				<table class="guide-table">
+					<caption>Walk length in frames</caption>
+					<thead><tr><th scope="col">Clip speed</th><th scope="col">Frames per tile</th><th scope="col">2 tiles</th><th scope="col">3 tiles</th><th scope="col">4 tiles</th><th scope="col">5 tiles</th></tr></thead>
+					<tbody>
+						<tr><th scope="row">Fast</th><td>2</td><td>4</td><td>6</td><td>8</td><td>10</td></tr>
+						<tr><th scope="row">Normal</th><td>4</td><td>8</td><td>12</td><td>16</td><td>20</td></tr>
+						<tr><th scope="row">Slow</th><td>6</td><td>12</td><td>18</td><td>24</td><td>30</td></tr>
+						<tr><th scope="row">Very slow</th><td>8</td><td>16</td><td>24</td><td>32</td><td>40</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<ul class="tips">
+				<li><b>Time.</b> Seconds = frames ÷ the GIF <em>Speed</em> (fps). For example, Normal at 8 fps crosses 2 tiles per second. The GIF speed changes the time, not the distance.</li>
+				<li><b>Loop the legs.</b> For a loop with no jump, make the walk a multiple of 4 frames, so the legs end in the pose they start in. Normal and Very slow always do this. With Fast, walk an even number of tiles. With Slow, walk 2, 4 or 6 tiles.</li>
+			</ul>
+			<ul class="tip-grid">
+				<li class="tip-card"><img class="tip-card-gif" src="guide-media/tip-stop-on-tile.gif" width="408" height="272" alt="Two avatars walk. One stops on a tile and smiles, the other stops between two tiles and looks sad" loading="lazy"><h3>Stop on a tile</h3><p>When the length is not a multiple of the frames per tile, the avatar stops between two tiles. In a group scene, its next clip then starts off the tile grid. In the GIF, the back avatar walks 16 frames and stops on a tile. The front avatar walks 14 frames and stops between two tiles.</p></li>
+				<li class="tip-card"><img class="tip-card-gif" src="guide-media/tip-speeds.gif" width="472" height="304" alt="Three avatars walk 4 tiles and back at Fast, Normal and Very slow speed" loading="lazy"><h3>Pick Normal for a natural walk</h3><p>The legs make one full step in 4 frames. At Normal that is one step per tile. Fast moves the body twice as far for each step, so it looks like a run. At Slow and Very slow the legs move faster than the body, so the feet can look like they slide. Look at the preview. In the GIF, all three walk 4 tiles: Fast at the back, Normal in the middle and Very slow at the front.</p></li>
+				<li class="tip-card"><img class="tip-card-gif" src="guide-media/tip-on-the-spot.gif" width="408" height="272" alt="Two avatars walk. The back one moves across the floor, the front one walks on the spot" loading="lazy"><h3>Small GIF</h3><p>With <em>Fit to avatar</em>, the GIF grows to hold the whole path, so a long walk makes a wider GIF. For a small or square GIF, turn off <em>Travel across the floor</em> to walk on the spot. In the GIF, the back avatar has the switch on and the front avatar has it off.</p></li>
+			</ul>
+			<p>On the Group scene page, each tile walked changes the start tile (x, y) like this. In the GIF, the avatar faces each direction from 0 to 7 and holds up its number.</p>
+			<div class="table-with-gif">
+				<div class="table-scroll">
+					<table class="guide-table">
+						<caption>Tile change for each tile walked</caption>
+						<thead><tr><th scope="col">Direction</th><th scope="col">x</th><th scope="col">y</th></tr></thead>
+						<tbody>
+							<tr><th scope="row">0 (up-right)</th><td>0</td><td>−1</td></tr>
+							<tr><th scope="row">1 (right)</th><td>+1</td><td>−1</td></tr>
+							<tr><th scope="row">2 (down-right)</th><td>+1</td><td>0</td></tr>
+							<tr><th scope="row">3 (to you)</th><td>+1</td><td>+1</td></tr>
+							<tr><th scope="row">4 (down-left)</th><td>0</td><td>+1</td></tr>
+							<tr><th scope="row">5 (left)</th><td>−1</td><td>+1</td></tr>
+							<tr><th scope="row">6 (up-left)</th><td>−1</td><td>0</td></tr>
+							<tr><th scope="row">7 (away from you)</th><td>−1</td><td>−1</td></tr>
+						</tbody>
+					</table>
+				</div>
+				<img class="tip-card-gif" src="guide-media/tip-directions.gif" width="216" height="176" alt="An avatar turns through directions 0 to 7 and holds a sign with each number" loading="lazy">
+			</div>
+			<p class="hint">Example: an avatar starts at (2, 3) and walks 4 tiles in direction 3. It stops at (6, 7). The odd directions (1, 3, 5 and 7) go across the corners of the tiles, so x and y both change.</p>
 		</section>
 
 		<section class="panel" id="problems" aria-labelledby="h-problems">
