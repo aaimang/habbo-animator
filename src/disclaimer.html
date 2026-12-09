@@ -6,13 +6,13 @@
 	<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: https://www.habbo.com https://www.habbo.com.br https://www.habbo.com.tr; connect-src 'self' https://www.habbo.com https://www.habbo.com.br https://www.habbo.com.tr; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<title>Disclaimer – Habbo Animator</title>
-	<meta name="description" content="Draft disclaimer for Habbo Animator: who owns the avatar images, what the tool stores, and its limits.">
+	<meta name="description" content="Disclaimer for Habbo Animator: fan site status, who owns the Habbo images, what the tool keeps in your browser, and its limits.">
 	<meta property="og:type" content="website">
 	<meta property="og:site_name" content="Habbo Animator">
 	<meta property="og:locale" content="en_US">
 	<meta name="robots" content="index, follow, max-image-preview:large">
 	<meta property="og:title" content="Disclaimer – Habbo Animator">
-	<meta property="og:description" content="Draft disclaimer for Habbo Animator. Who owns the avatar images, what the tool keeps in your browser, and its limits.">
+	<meta property="og:description" content="Habbo Animator is a free fan tool. Read who owns the avatar art, what stays in your browser, what goes to Habbo, and the limits.">
 	<meta property="og:url" content="https://aaimang.github.io/habbo-animator/disclaimer.html">
 	<link rel="canonical" href="https://aaimang.github.io/habbo-animator/disclaimer.html">
 	<meta property="og:image" content="https://aaimang.github.io/habbo-animator/og-image.png">
@@ -45,13 +45,40 @@
 	<main class="doc">
 		<div class="panel">
 			<h1>Disclaimer</h1>
-			<p class="draft">Draft. This text is not legal advice. Have a qualified person check it before you publish the site.</p>
+			<p class="doc-meta">Last updated: 9 December 2026</p>
 
-			<h2>Habbo images</h2>
-			<p>The avatar images come from the public Habbo imager at habbo.com and other Habbo hotels. Habbo and its art belong to their owners. This tool is not made by, approved by or connected to Sulake or Habbo.</p>
+			<div class="doc-summary">
+				<h2 id="summary">TL;DR</h2>
+				<ul>
+					<li>Habbo Animator is a free fan tool. Sulake and Habbo did not make it and do not approve it.</li>
+					<li>The avatar images come from Habbo. Habbo and its art belong to their owners.</li>
+					<li>Your work stays in your browser. This site has no accounts, no cookies, no ads and no analytics.</li>
+					<li>Your browser gets avatar images straight from Habbo, so Habbo sees those requests.</li>
+					<li>The tool comes with no warranty. It can stop working when Habbo changes its imager.</li>
+				</ul>
+			</div>
 
-			<h2>Habbo Fan Site Policy</h2>
-			<p>Habbo Animator is a fan site under the <a href="https://help.habbo.com/hc/en-us/articles/360011512480-Habbo-Fansite-Policy" rel="noopener">Habbo Fan Site Policy</a>. The policy asks every fan site to show this statement on each page. It is in the footer of every page:</p>
+			<nav class="toc doc-toc" aria-label="On this page">
+				<a href="#about">About this site</a>
+				<a href="#habbo">Habbo and its art</a>
+				<a href="#fan-site-policy">Fan Site Policy</a>
+				<a href="#your-data">Your data</a>
+				<a href="#your-gifs">Your GIFs</a>
+				<a href="#no-warranty">No warranty</a>
+				<a href="#source">Source code and credits</a>
+				<a href="#contact">Contact and changes</a>
+			</nav>
+
+			<h2 id="about">About this site</h2>
+			<p>Habbo Animator makes animated GIFs of Habbo avatars, one avatar or a group scene. It is a fan project. It is free to use, and it has no shop, no paid items and no payments.</p>
+			<p>GitHub hosts the site on GitHub Pages. The site has no server of its own.</p>
+
+			<h2 id="habbo">Habbo and its art</h2>
+			<p>Habbo, the Habbo name, the avatars, the clothes, the hand items and all other Habbo art belong to their owners. This site does not claim them.</p>
+			<p>This tool is not made by, approved by, sponsored by or connected to Sulake Oy or Habbo.</p>
+
+			<h2 id="fan-site-policy">Habbo Fan Site Policy</h2>
+			<p>Habbo Animator is a fan site under the <a href="https://help.habbo.com/hc/en-us/articles/360011512480-Habbo-Fansite-Policy" rel="noopener">Habbo Fan Site Policy<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span class="visually-hidden"> (opens another site)</span></a>. The policy asks every fan site to show this statement. It is in the footer of every page:</p>
 			<blockquote class="policy-quote">Habbo Animator is not affiliated with, endorsed, sponsored, or specifically approved by Sulake Oy or its Affiliates. Habbo Animator may use the trademarks and other intellectual property of Habbo, which is permitted under Habbo Fan Site Policy.</blockquote>
 			<p>To follow the policy, this site:</p>
 			<ul>
@@ -63,14 +90,62 @@
 			</ul>
 			<p>Habbo can change the policy, or remove the permission to make fan sites, at any time.</p>
 
-			<h2>What the tool keeps</h2>
-			<p>The tool keeps your last avatar and clips in your browser (localStorage), so they are there when you come back. It does not send them to a server of its own. Your browser asks the Habbo imager for each frame image.</p>
+			<h2 id="your-data">Your data</h2>
+			<h3>What stays in your browser</h3>
+			<p>The tool keeps your work in the storage of your browser (localStorage), on your device only. It does not send it to a server of its own.</p>
+			<div class="table-scroll">
+				<table class="guide-table doc-table">
+					<caption>What the tool keeps in your browser</caption>
+					<thead><tr><th scope="col">What</th><th scope="col">Why</th></tr></thead>
+					<tbody>
+						<tr><th scope="row">Your avatar and clips</th><td>Your last One avatar work is there when you come back.</td></tr>
+						<tr><th scope="row">Your group scene</th><td>Your last scene is there when you come back.</td></tr>
+						<tr><th scope="row">Wardrobe looks</th><td>Up to 40 figure codes that you saved, with their names.</td></tr>
+						<tr><th scope="row">View choices</th><td>For example Fit or 100%, Cards or Editor, timeline zoom and the place of the wardrobe button.</td></tr>
+						<tr><th scope="row">Copied actions</th><td>Kept only until you close the tab (sessionStorage).</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<p>After your first visit, the browser also keeps a copy of the site files, so the pages open with no internet connection. It does not keep the avatar images.</p>
+			<p><b>To delete it all:</b> clear the site data for this site in the settings of your browser. A private window keeps nothing after you close it.</p>
 
-			<h2>No promise that it works</h2>
-			<p>The tool is given "as is". The Habbo imager can change or stop at any time, and then the tool can stop working.</p>
+			<h3>What goes to Habbo</h3>
+			<ul>
+				<li>Your browser asks the public Habbo imager for each avatar image. The request has the figure code, the pose and the direction.</li>
+				<li>When you type a Habbo name, your browser asks the public Habbo users API for the look of that avatar.</li>
+			</ul>
+			<p>These requests go straight from your browser to Habbo, not through this site. Habbo can see them, as it sees every visit to its sites. The privacy policy of Habbo covers them.</p>
 
-			<h2>Source code</h2>
-			<p>The source is on <a href="https://github.com/aaimang/habbo-animator">GitHub</a>. It is based on <a href="https://github.com/Habbianos/animator">Habbianos/animator</a>. See the LICENSE file in the repository for the license terms (GNU GPL v3).</p>
+			<h3>What this site does not do</h3>
+			<ul>
+				<li>No accounts, no sign-in and no passwords.</li>
+				<li>No cookies.</li>
+				<li>No analytics, no tracking and no ads.</li>
+				<li>No fonts, scripts or styles from other sites.</li>
+			</ul>
+			<p>GitHub serves the pages. The privacy statement of GitHub covers the data that GitHub handles when it serves them.</p>
+
+			<h2 id="your-gifs">Your GIFs</h2>
+			<p>The GIFs that you make show Habbo art. That art still belongs to its owners, also inside your GIF. You are responsible for what you make and where you share it.</p>
+			<ul>
+				<li>Read the Habbo Fan Site Policy before you use the GIFs for more than a personal post.</li>
+				<li>Use your own avatar, or ask before you use the avatar of another person.</li>
+				<li>Follow the rules of the place where you share them.</li>
+			</ul>
+
+			<h2 id="no-warranty">No warranty</h2>
+			<p>The tool is given "as is". It has no warranty. The GNU General Public License v3, the license of the source code, says this in its sections 15 and 16.</p>
+			<p>The tool depends on the public Habbo imager and users API. Habbo can change or stop them at any time. The tool can then show wrong images or stop working.</p>
+
+			<h2 id="source">Source code and credits</h2>
+			<ul>
+				<li>The source is on <a href="https://github.com/aaimang/habbo-animator" rel="noopener">GitHub<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span class="visually-hidden"> (opens another site)</span></a>, under the GNU General Public License v3. See the LICENSE file in the repository.</li>
+				<li>It is based on <a href="https://github.com/Habbianos/animator" rel="noopener">Habbianos/animator<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span class="visually-hidden"> (opens another site)</span></a>, also under the GNU GPL v3.</li>
+			</ul>
+
+			<h2 id="contact">Contact and changes</h2>
+			<p>To report a problem, ask a question or ask to remove something, open an issue on <a href="https://github.com/aaimang/habbo-animator/issues" rel="noopener">GitHub Issues<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span class="visually-hidden"> (opens another site)</span></a>. Do not put personal data in an issue: issues are public.</p>
+			<p>This page can change when the tool changes. The date at the top shows the last change.</p>
 		</div>
 	</main>
 	<footer class="site-footer">

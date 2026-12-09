@@ -734,6 +734,19 @@ legend { padding: 0; margin-bottom: var(--space-2); }
 .pagenav a { gap: var(--space-2); }
 .pagenav a .icon { width: 18px; height: 18px; }
 
+/* Disclaimer page: date line, "TL;DR" box, section links and data table. */
+.doc-meta { margin: 0; font-size: var(--text-sm); font-weight: 600; }
+.doc-summary {
+	border: var(--border); border-radius: var(--radius-sm); background: var(--c-white);
+	padding: var(--space-3) var(--space-4); box-shadow: var(--shadow-sm);
+}
+.doc-summary h2 { margin: 0 0 var(--space-2); font-size: var(--text-md); }
+.doc-toc { margin: var(--space-2) 0; }
+.doc .panel > h3 { margin-top: var(--space-3); font-size: var(--text-md); }
+.doc h2[id], .doc h3[id] { scroll-margin-top: var(--space-6); }
+.doc-table th, .doc-table td { text-align: left; vertical-align: top; }
+.doc-table tbody th { white-space: normal; }
+
 /* Policy quote on the disclaimer page */
 .policy-quote {
 	margin: 0;
